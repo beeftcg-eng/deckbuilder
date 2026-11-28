@@ -1,0 +1,542 @@
+/* Mobile layout (phone-width PWA) - the desktop build never gets this narrow (Electron's window
+   has a 1000px minWidth), so everything below is purely for the phone app. .sidebar-wrap is
+   `display: contents` outside the breakpoint so it doesn't add an extra box to the desktop flex
+   row at all; inside it, it becomes the actual drawer. */
+.sidebar-wrap {
+  display: contents;
+}
+
+.mobile-topbar,
+.mobile-tabbar,
+.mobile-only {
+  display: none;
+}
+
+.mobile-sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  /* index.css pins html/body/#root to a fixed 100% height with body { overflow: hidden } - the
+     desktop layout scrolls internally instead (.card-grid etc each own their own overflow-y).
+     .app-shell below is let to grow past 100vh here, but without this override its ancestors
+     still clip it at the viewport height and forbid scrolling entirely - the page (and therefore
+     the cards) becomes completely unscrollable rather than just visually cramped. */
+  html,
+  body,
+  #root {
+    height: auto;
+    min-height: 100%;
+  }
+
+  body {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* The phone app's chrome (MobileNav.tsx): a top bar with the game picker and undo, and a
+     bottom tab bar. Both sit below the drawer/backdrop (z 40-50) so an open drawer covers them,
+     and tapping the backdrop over the tab bar closes it. They replace the old floating ☰ button,
+     which needed a 56px left gutter on every screen to not cover content. */
+  body {
+    --mobile-top: calc(52px + env(safe-area-inset-top));
+    --mobile-bottom: calc(60px + env(safe-area-inset-bottom));
+  }
+
+  .desktop-only {
+    display: none !important;
+  }
+
+  .mobile-only {
+    display: revert;
+  }
+
+  .mobile-topbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 35;
+    height: var(--mobile-top);
+    padding: env(safe-area-inset-top) 12px 0;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .mobile-brand {
+    font-weight: 700;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  .mobile-game-select {
+    min-width: 0;
+    max-width: 50%;
+    height: 36px;
+    font-size: 15px;
+    font-weight: 600;
+    background: var(--bg-elevated-2);
+    border-radius: 999px;
+    padding: 0 12px;
+  }
+
+  .mobile-undo {
+    margin-left: auto;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--bg-elevated-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    color: var(--text);
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .mobile-tabbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 35;
+    height: var(--mobile-bottom);
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--bg-elevated);
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .mobile-tabbar button {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 2px;
+  }
+
+  .mobile-tabbar button.active {
+    color: var(--accent);
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+
+  .mobile-tab-icon {
+    position: relative;
+    font-size: 20px;
+    line-height: 1;
+  }
+
+  .mobile-tab-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-tab-badge {
+    position: absolute;
+    top: -6px;
+    left: 14px;
+    min-width: 18px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .mobile-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #00000099;
+    z-index: 40;
+  }
+
+  /* Animates `left`, not `transform` - a transform on this element would make it the containing
+     block for any `position: fixed` descendant (e.g. a modal opened from inside Sidebar.tsx,
+     like Import or Patch notes), which would then size/position itself against this 320px drawer
+     instead of the real viewport. `left` has no such side effect. */
+  .sidebar-wrap {
+    display: block;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: -100vw;
+    z-index: 50;
+    width: 85vw;
+    max-width: 320px;
+    transition: left 0.25s ease;
+  }
+
+  .sidebar-wrap.mobile-open {
+    left: 0;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: 100%;
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+
+  /* In the drawer, what you reach for most (game, your decks) comes first and the settings last,
+     instead of theme and language at the top and the deck list several screens down. Wishlist
+     and My Decks are tabs in the bottom bar, so their duplicate drawer buttons go. */
+  .sidebar > .sidebar-title { order: 0; }
+  .sidebar > .game-tabs { order: 1; }
+  .sidebar > .game-manage-toggle { order: 2; }
+  .sidebar > .game-manage { order: 3; }
+  .sidebar > .deck-list-header { order: 4; }
+  .sidebar > .undo-btn { order: 5; }
+  .sidebar > .deck-list-tools { order: 6; }
+  .sidebar > .deck-list { order: 7; }
+  .sidebar > .wishlist-nav-btn { order: 8; }
+  .sidebar > .sync-box { order: 9; }
+  .sidebar > .theme-row { order: 10; }
+  .sidebar > .backup-box { order: 11; }
+  .sidebar > .version-box { order: 12; }
+  .sidebar > .wishlist-nav-btn[data-nav='wishlist'],
+  .sidebar > .wishlist-nav-btn[data-nav='myDecks'] {
+    display: none;
+  }
+
+  /* Five games side by side as chips instead of a tall stacked list. */
+  .sidebar > .game-tabs {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .sidebar > .game-tabs .game-tab {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 8px 14px;
+    border-radius: 999px;
+  }
+
+  .sidebar .wishlist-nav-btn,
+  .sidebar .deck-row {
+    min-height: 44px;
+  }
+
+  .sidebar .deck-list {
+    flex: none;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  /* Undo lives in the top bar on the phone. */
+  .sidebar > .undo-btn {
+    display: none;
+  }
+
+  /* Deck view (DeckFullView): the header's button row wraps instead of pushing Edit deck off the
+     right edge, and Edit deck comes first, full width. */
+  .fv-header {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .fv-actions,
+  .fv-modes {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .fv-actions .btn,
+  .fv-modes .btn {
+    flex: 1 1 auto;
+  }
+
+  .fv-actions .btn-primary {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  /* The phone app already fills the screen. */
+  .fv-fullscreen {
+    display: none;
+  }
+
+  .fv-body {
+    padding: 8px 12px 24px;
+  }
+
+  .deck-notes {
+    margin: 8px 12px 0;
+  }
+
+  .deck-notes-actions {
+    flex-wrap: wrap;
+  }
+
+  .sample-hand-card {
+    width: calc(33% - 7px);
+  }
+
+  .practice-play {
+    margin-left: 0;
+  }
+
+  /* Deck editor rows: the card name gets its own line, the buttons go on the line under it. */
+  .deck-entry {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 8px;
+  }
+
+  .deck-entry-name {
+    flex: 1 1 calc(100% - 60px);
+    font-size: 14px;
+  }
+
+  .deck-entry .stepper {
+    margin-left: auto;
+  }
+
+  .move-btn {
+    font-size: 13px;
+  }
+
+  /* The card browser and whichever panel sits next to it (deck editor, collection, wishlist,
+     etc.) stack instead of squeezing into fixed side-by-side widths. Each pane keeping its own
+     internal scroll (splitting the available height evenly, like the desktop layout does between
+     columns) sounds right but is actually bad here: card images are tall, so an evenly-split pane
+     only has room for a sliver of the first row before "Load more" - the card art visibly cut off
+     mid-image, the button sitting right on top of it. The whole page scrolls as one long column
+     instead: every pane below gets its natural full height, nothing is capped or internally
+     scrollable, and .app-shell's fixed 100vh (needed on desktop, where nothing should ever scroll
+     past the window) is relaxed to a minimum instead. The fixed drawer/backdrop/menu button are
+     unaffected either way - `position: fixed` pins them to the viewport regardless of how tall the
+     page underneath them grows. */
+  .app-shell {
+    height: auto;
+    min-height: 100vh;
+    padding-top: var(--mobile-top);
+    padding-bottom: var(--mobile-bottom);
+    /* Backstop, not the fix: something overflowing the viewport width (the search/filter row
+       below is one real example that did) would otherwise drag the *entire page* into
+       horizontal scroll - images, sidebar drawer, everything - since nothing above .app-shell
+       clips it. Each actual overflow source still needs its own real fix (wrapping, min-width:0,
+       etc.); this just stops a bug like that from taking the whole app down with it. */
+    overflow-x: hidden;
+  }
+
+  .app-main {
+    flex-direction: column;
+    overflow: visible;
+    /* .app-main is itself a flex item in .app-shell's row - the exact same default-min-width
+       problem fixed below for ITS children applies to .app-main too, one level up: without this,
+       it refuses to shrink below its now-column-stacked content's widest demand (539px, measured,
+       matching the oversized panel it contains) instead of the 390px .app-shell actually gives it. */
+    min-width: 0;
+  }
+
+  .card-browser {
+    flex: none;
+    overflow: visible;
+    border-right: none;
+    border-bottom: none;
+    padding: 12px;
+  }
+
+  /* Cards and Deck are separate tabs while editing (MobileView in MobileNav.tsx), not one page
+     with the deck buried under every loaded card. */
+  .mobile-view-cards > :not(.card-browser),
+  .mobile-view-deck > .card-browser {
+    display: none;
+  }
+
+  /* A search box + two <select>s + a checkbox in one non-wrapping row is wider than a phone
+     screen - exactly the kind of overflow the .app-shell backstop above exists for, but the
+     real fix belongs here: let the row wrap, and let the search input actually shrink (inputs
+     don't shrink below their default intrinsic min-width otherwise, wrap or not). */
+  .card-browser-controls {
+    flex-wrap: wrap;
+  }
+
+  /* Search + Filters button share the first line; the filters (when open) wrap onto the lines below. */
+  .search-input {
+    flex: 1 1 calc(100% - 150px);
+    min-width: 0;
+    height: 42px;
+    font-size: 16px; /* under 16px, iOS Safari zooms the whole page in when the field is focused */
+  }
+
+  .mobile-filter-toggle {
+    height: 42px;
+    white-space: nowrap;
+  }
+
+  .mobile-filter-toggle.has-filters {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .mobile-filters-closed .mobile-filter {
+    display: none;
+  }
+
+  .card-browser-controls {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .card-browser-controls .owned-only {
+    flex: 0 0 auto;
+    min-height: 40px;
+  }
+
+  .card-browser-controls select {
+    flex: 1 1 40%;
+    max-width: none;
+    height: 40px;
+  }
+
+  .color-filter-row {
+    gap: 8px;
+  }
+
+  .color-chip {
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+
+  .stepper-btn,
+  .stepper-mini {
+    width: 36px;
+    height: 36px;
+    min-height: 0;
+    padding: 0;
+    font-size: 18px;
+  }
+
+  .card-grid {
+    overflow-y: visible;
+  }
+
+  /* min-width: 0 matters as much as min-height here: .app-main's column direction makes width the
+     cross axis, and the default `align-items: stretch` only sets a box's width to *at least* the
+     container's - if a descendant demands more (e.g. the Pawmodoro sync form's two 200px-basis
+     inputs, wrapped or not), the box grows to fit it instead of clipping/wrapping inside the
+     viewport, which is how a whole panel (.wishlist-panel measured 527px wide, on a 390px screen)
+     ended up wider than the phone itself. */
+  .app-main > * {
+    min-width: 0;
+  }
+
+  .app-main > *:not(.card-browser) {
+    flex: none;
+    min-height: 0;
+  }
+
+  /* A side panel (deck view, wishlist, my decks, collection, trade - see hasSidePanel in
+     App.tsx) takes the whole screen on mobile instead of squeezing in next to the card browser:
+     there's no room for both, and the browser being visible above it just buries the panel
+     below however many cards happen to be loaded. The visible pane needs the same top-left
+     clearance for the fixed menu button that .card-browser gets everywhere else. */
+  .app-main-has-panel > .card-browser {
+    display: none;
+  }
+
+  .app-main-has-panel > :not(.card-browser) {
+    flex: 1 1 auto;
+    /* The menu button is 40px wide starting at left:10px (see .mobile-menu-btn), so it actually
+       spans to x:50 - 44px of clearance still let it overlap a title's first letter or two.
+       56px matches the gap .card-browser already uses above. */
+    padding: 12px;
+  }
+
+  .welcome-screen {
+    padding: 24px 16px;
+  }
+
+  .mobile-welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .empty-state {
+    padding: 32px 16px;
+  }
+
+  .empty-state .btn {
+    margin-top: 8px;
+  }
+
+  /* Banners that sit at the screen's edges move clear of the top and bottom bars. */
+  .error-banner {
+    bottom: calc(var(--mobile-bottom) + 10px);
+    max-width: calc(100vw - 24px);
+  }
+
+  .update-banner {
+    top: calc(var(--mobile-top) + 8px);
+    max-width: calc(100vw - 24px);
+  }
+
+  /* Fixed 230px tiles (sized for a desktop card-browser pane) only fit one per row on a phone -
+     let them flex down to about half the screen width instead, so two fit per row. */
+  .card-tile {
+    flex: 1 1 150px;
+  }
+
+  .card-grid {
+    gap: 12px;
+  }
+
+  /* Above the drawer/backdrop/menu button (z-index 40-60) - a modal opened from inside the
+     sidebar (e.g. Import, Patch notes) covers the whole screen regardless of whether the drawer
+     is still technically open behind it. */
+  .modal-overlay {
+    z-index: 100;
+  }
+
+  /* Over the top and bottom bars (z 35), under dialogs (z 100). */
+  .shared-deck-layer {
+    z-index: 45;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .shared-need-cards {
+    padding: 10px 12px;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 100vw;
+    max-height: 100vh;
+    height: 100%;
+    border-radius: 0;
+  }
+}

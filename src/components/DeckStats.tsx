@@ -22,11 +22,7 @@ export function DeckStats({ stats, toBuy, gameHasPrices, showSubtypeStats }: Pro
 
   return (
     <div className="deck-stats">
-      <div className="deck-stats-summary">
-        <span>{t.common.cards(stats.totalCards)}</span>
-        {stats.averageCost != null && <span className="text-dim">{t.deckStats.avgCost(stats.averageCost.toFixed(1))}</span>}
-      </div>
-
+      {/* Card count and average cost are on the DeckOverview summary bar, just above. */}
       {stats.curve.length > 0 && (
         <div className="cost-curve" title={t.deckStats.curveTitle}>
           {stats.curve.map(({ cost, count }) => (

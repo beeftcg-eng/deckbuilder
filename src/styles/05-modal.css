@@ -1,0 +1,195 @@
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: #00000099;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.modal {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 16px;
+  width: 560px;
+  max-width: 90vw;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+
+.patch-notes-modal {
+  width: 640px;
+}
+
+.patch-notes-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.patch-note {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.patch-note:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.patch-note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.patch-note-heading {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+
+.patch-note-list {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.export-textarea {
+  flex: 1;
+  min-height: 320px;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  resize: vertical;
+}
+
+.export-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.paste-result {
+  display: flex;
+  gap: 8px;
+}
+
+.paste-result input {
+  flex: 1;
+}
+
+.image-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+
+.image-preview img {
+  width: 100%;
+  border-radius: 4px;
+  display: block;
+}
+
+/* Picture and details side by side when there's room; when there isn't (a phone, a narrow window),
+   the details wrap under the picture instead of squeezing into a sliver beside it. */
+.card-detail-modal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  width: 720px;
+  max-width: 92vw;
+  overflow-y: auto;
+}
+
+.card-detail-image {
+  width: 260px;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.card-detail-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.card-detail-alt-arts {
+  padding: 8px;
+}
+
+.card-detail-alt-arts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.card-detail-alt-arts-row img {
+  width: 40px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+}
+
+.card-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 300px;
+  min-width: 0;
+  overflow-y: auto;
+}
+
+.card-detail-text {
+  white-space: pre-line;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0 0;
+}
+
+/* Phones: image on top, details below at full width, the whole sheet scrolls. */
+@media (max-width: 640px) {
+  .card-detail-modal {
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+  }
+
+  .card-detail-image {
+    width: min(260px, 72vw);
+    align-self: center;
+  }
+
+  .card-detail-info {
+    overflow-y: visible;
+    min-width: 0;
+  }
+
+  .card-detail-info .modal-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

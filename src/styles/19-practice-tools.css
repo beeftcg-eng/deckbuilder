@@ -1,0 +1,107 @@
+/* Practice's resources this turn and the cards in play (SampleHandModal.tsx, practiceResources.ts). */
+.practice-resources {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.practice-resources.over {
+  color: var(--danger);
+}
+
+.sample-hand-card.unaffordable {
+  opacity: 0.45;
+}
+
+/* Practice's two tabs, apart from the "On the play" box beside them (a tab list holds only tabs). */
+.practice-tablist {
+  display: flex;
+  gap: 6px;
+}
+
+/* The picture or name that opens a card's details in the deck view (DeckFullView.tsx). */
+.fv-card-open,
+.fv-row-open {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fv-card-open {
+  display: block;
+  width: 100%;
+  line-height: 0;
+  border-radius: inherit;
+}
+
+.fv-card-open img {
+  width: 100%;
+  border-radius: inherit;
+}
+
+.fv-card-open:focus-visible,
+.fv-row-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* "Share anonymous usage counts" in the sidebar, and what's waiting to be sent (UsageToggle.tsx). */
+.usage-toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 12px;
+}
+
+.usage-toggle label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.usage-modal {
+  overflow-y: auto;
+}
+
+.usage-day {
+  font-size: 13px;
+  margin: 8px 0 4px;
+}
+
+.usage-counts {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Practice's Simulate tab (practice/SimulateTab.tsx). */
+.practice-sim {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.sim-table th,
+.sim-table td {
+  padding: 4px 10px;
+  text-align: right;
+}
+
+.sim-table th:first-child {
+  text-align: left;
+}
+
+.sim-heading {
+  font-size: 14px;
+  margin: 12px 0 6px;
+}
+
+.sim-cards li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}

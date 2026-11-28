@@ -1,0 +1,392 @@
+/* This deck's Pairings tournament record, under the deck view header (PairingsRecordStrip). */
+.pr-strip {
+  padding: 6px 18px;
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 13px;
+}
+
+.pr-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pr-row > :first-child {
+  margin-right: auto;
+}
+
+.pr-tools {
+  display: flex;
+  gap: 6px;
+}
+
+.pr-total {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 2px 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.pr-sync-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.pr-sync-banner.inset {
+  margin: 8px 18px 0;
+}
+
+.pr-sync-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pr-connect {
+  font-size: 12px;
+}
+
+.pr-list {
+  list-style: none;
+  margin: 6px 0 2px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.pr-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.pr-event {
+  font-weight: 600;
+}
+
+.pr-matchups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 6px;
+}
+
+/* A deck's Pairings record on its My Decks card (MyDecksPanel's PairingsBadge). */
+.md-record {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Good news in the error banner's spot (e.g. cards restored after a card-data change). */
+.error-banner.notice-banner {
+  background: color-mix(in srgb, var(--success) 18%, var(--bg-elevated));
+  border-color: var(--success);
+}
+
+/* Artwork picker in the card details (CardDetailModal, shared/artChoice.ts). */
+.art-choice {
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.art-choice:hover {
+  border-color: var(--border-strong);
+}
+
+.art-choice.active {
+  border-color: var(--accent);
+}
+
+.art-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Move copies out of a binder (MoveCardsModal). */
+.move-cards-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.move-cards-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.move-cards-form select,
+.move-cards-form input {
+  max-width: 100%;
+}
+
+/* "🎨 N arts" on Yu-Gi-Oh cards with several official artworks (CardTile) - opens the picker. */
+.card-tile-arts {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  background: #000000cc;
+  border: 1px solid #ffffff40;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.card-tile-arts:hover,
+.card-tile-arts:focus-visible {
+  border-color: var(--accent);
+}
+
+/* "Type" / "Kind" at the start of the card browser's chip rows. */
+.filter-row-label {
+  font-size: 12px;
+  min-width: 34px;
+  align-self: center;
+}
+
+/* Card details: the picture opens the enlarged viewer (CardImageViewer). */
+.card-detail-enlarge {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+  display: block;
+  width: 100%;
+}
+
+.card-detail-enlarge img {
+  display: block;
+}
+
+.card-detail-enlarge-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: #000000cc;
+  color: #ffffff;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.card-detail-enlarge:hover .card-detail-enlarge-hint,
+.card-detail-enlarge:focus-visible .card-detail-enlarge-hint {
+  opacity: 1;
+}
+
+.image-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #000000e6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  cursor: zoom-out;
+}
+
+.image-viewer-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  max-height: 100%;
+  cursor: default;
+}
+
+.image-viewer-body img {
+  max-width: min(92vw, 820px);
+  max-height: calc(100vh - 110px);
+  object-fit: contain;
+  border-radius: 14px;
+}
+
+.image-viewer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.image-viewer-status {
+  color: #e8e9ee;
+  max-width: 420px;
+}
+
+/* A deck's tournament stats from Pairings (PairingsStatsModal), laid out like Pairings' own deck stats. */
+.ps-modal {
+  width: 640px;
+}
+
+.ps-header-tools {
+  display: flex;
+  gap: 6px;
+}
+
+.ps-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+}
+
+.ps-body section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ps-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+}
+
+.ps-empty p {
+  margin: 0;
+}
+
+.ps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ps-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ps-card {
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ps-card b {
+  font-size: 22px;
+}
+
+.ps-card span {
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.ps-label {
+  margin: 4px 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+
+.ps-hint {
+  font-size: 12px;
+}
+
+.ps-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--bg-elevated-2);
+}
+
+.ps-row-btn {
+  width: 100%;
+  border: 1px solid transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ps-row-btn:hover,
+.ps-row-btn:focus-visible {
+  border-color: var(--accent);
+}
+
+.ps-row-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ps-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ps-row-main .text-dim {
+  font-size: 12px;
+}
+
+.ps-row-rate {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ps-good {
+  color: var(--success);
+}
+
+.ps-bad {
+  color: var(--danger);
+}
+
+.ps-more summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 4px 0;
+}
+
+.ps-more .ps-row {
+  margin-top: 4px;
+}
+
+@media (max-width: 760px) {
+  .ps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

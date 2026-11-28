@@ -23,3 +23,10 @@ export function formatLabel(gameId: GameId, format: Format): string {
 export function formatDescription(gameId: GameId, format: Format): string | undefined {
   return translated(gameId, format).description ?? format.description
 }
+
+/** The first sentence of a text, and whether anything comes after it. */
+export function firstSentence(text: string): { lead: string; more: boolean } {
+  const match = /^.+?[.!?](?=\s+\S)/s.exec(text)
+  if (!match) return { lead: text, more: false }
+  return { lead: match[0], more: true }
+}

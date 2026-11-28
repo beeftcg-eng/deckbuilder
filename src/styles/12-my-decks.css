@@ -1,0 +1,244 @@
+/* My Decks page */
+.md-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.md-card {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+
+.md-card-open {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.md-card-open:focus-visible {
+  outline: none;
+}
+
+.md-card:hover,
+.md-card:has(.md-card-open:focus-visible),
+.md-card:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.md-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.md-card-name {
+  font-weight: 700;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.md-card-meta {
+  font-size: 12px;
+}
+
+.md-card-counts {
+  font-size: 12px;
+}
+
+.md-card-value {
+  font-size: 12px;
+}
+
+.md-card-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.md-card-actions {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: none;
+  gap: 2px;
+}
+
+.md-card:hover .md-card-actions,
+.md-card:focus-within .md-card-actions {
+  display: flex;
+}
+
+/* Comparing decks (CompareDecksModal). */
+.compare-modal {
+  width: 620px;
+  gap: 10px;
+}
+
+.compare-source {
+  display: flex;
+  gap: 6px;
+}
+
+.compare-paste {
+  width: 100%;
+  resize: vertical;
+}
+
+.compare-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.compare-tools {
+  display: flex;
+  gap: 6px;
+}
+
+.compare-in,
+.compare-add > b {
+  color: var(--success);
+}
+
+.compare-out,
+.compare-remove > b {
+  color: var(--danger);
+}
+
+.history-save {
+  display: flex;
+  gap: 8px;
+}
+
+.history-save .search-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.history-body {
+  display: flex;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 190px;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+.history-list .btn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 2px;
+}
+
+.history-list .btn-primary .text-dim {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.history-detail {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+@media (max-width: 640px) {
+  .history-body {
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .history-list {
+    width: auto;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+
+  .history-list .btn {
+    width: max-content;
+  }
+}
+
+.compare-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.compare-zone h3 {
+  margin: 10px 0 4px;
+  font-size: 14px;
+}
+
+.compare-zone ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.compare-zone li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.compare-zone li > b {
+  min-width: 26px;
+  text-align: right;
+}
+
+.compare-zone li img {
+  width: 26px;
+  border-radius: 3px;
+}
+
+.compare-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

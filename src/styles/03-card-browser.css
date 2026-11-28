@@ -1,0 +1,326 @@
+/* Main content */
+.app-main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+.welcome-screen {
+  margin: auto;
+  text-align: center;
+}
+
+.crash-notice {
+  margin: auto;
+  max-width: 420px;
+  padding: 24px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.crash-notice h3 {
+  margin: 0;
+}
+
+.crash-message {
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  overflow-wrap: anywhere;
+}
+
+.crash-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.empty-state {
+  margin: auto;
+  text-align: center;
+  color: var(--text-dim);
+  padding: 40px;
+}
+
+/* Card browser */
+.card-browser {
+  flex: 1.4;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+}
+
+.card-browser-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.search-input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+/* A <select> is as wide as its longest option, and Yu-Gi-Oh set names are long: without a cap the
+   set filter alone was wider than the window. Capped and allowed to shrink; the row wraps instead. */
+.card-browser-controls select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 240px;
+  text-overflow: ellipsis;
+}
+
+.card-browser-count {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 18px;
+  overflow-y: auto;
+  padding-bottom: 12px;
+}
+
+.load-more-btn {
+  margin: 14px auto 4px;
+  display: block;
+  padding: 10px 20px;
+}
+
+.stage-banner {
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.color-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.color-chip {
+  background: var(--bg-elevated-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.color-chip:hover {
+  color: var(--text);
+}
+
+.color-chip.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.color-chip.clear {
+  border-style: dashed;
+}
+
+.card-tile {
+  flex: 0 0 230px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.card-tile.in-deck {
+  border-color: var(--accent);
+}
+
+.card-tile-image {
+  position: relative;
+  background: var(--bg);
+  cursor: zoom-in;
+  line-height: 0;
+}
+
+.card-tile-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
+}
+
+.card-tile-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.card-tile-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.card-tile-placeholder {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 11px;
+  padding: 8px;
+  color: var(--text-dim);
+}
+
+.card-tile-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  font-size: 12px;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-tile-info {
+  padding: 6px 8px 4px;
+}
+
+.card-tile-name {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-tile-meta {
+  font-size: 12px;
+}
+
+/* Rarity color tiers (see shared/rarityColor.ts) - text color only, a visual-scanning aid, not a
+   foil/shader effect on the card art. */
+.rarity-color-none,
+.rarity-color-common {
+  color: var(--text-dim);
+}
+
+.rarity-color-uncommon {
+  color: var(--success);
+}
+
+.rarity-color-mid {
+  color: var(--accent);
+}
+
+.rarity-color-upper-mid {
+  color: var(--rarity-upper-mid, #b98cff);
+}
+
+.rarity-color-high {
+  color: var(--warning);
+}
+
+/* Secret-family and Yu-Gi-Oh's premium rarities: each its own color (set per theme by applyTheme). */
+.rarity-color-top { color: var(--rarity-top, #ffd54a); }
+.rarity-color-qcsr { color: var(--rarity-qcsr, #ff8fbf); }
+.rarity-color-starlight { color: var(--rarity-starlight, #8fd3ff); }
+.rarity-color-ghost { color: var(--rarity-ghost, #cdeee9); }
+.rarity-color-collector { color: var(--rarity-collector, #4fe0c8); }
+.rarity-color-ultimate { color: var(--rarity-ultimate, #e8a468); }
+.rarity-color-platinum { color: var(--rarity-platinum, #cfd6e6); }
+.rarity-color-gold { color: var(--rarity-gold, #f2a93b); }
+.rarity-color-shatterfoil { color: var(--rarity-shatterfoil); }
+.rarity-color-prismatic { color: var(--rarity-prismatic); }
+.rarity-color-parallel { color: var(--rarity-parallel); }
+.rarity-color-platinum-rare { color: var(--rarity-platinum-rare); }
+.rarity-color-mosaic { color: var(--rarity-mosaic); }
+.rarity-color-starfoil { color: var(--rarity-starfoil); }
+.rarity-color-premium-gold { color: var(--rarity-premium-gold); }
+.rarity-color-gold-secret { color: var(--rarity-gold-secret); }
+.rarity-color-extra-secret { color: var(--rarity-extra-secret); }
+.rarity-color-grand-master { color: var(--rarity-grand-master); }
+.rarity-color-pharaoh { color: var(--rarity-pharaoh); }
+.rarity-color-short-print { color: var(--rarity-short-print); }
+.rarity-color-top,
+.rarity-color-qcsr,
+.rarity-color-starlight,
+.rarity-color-ghost,
+.rarity-color-collector,
+.rarity-color-ultimate,
+.rarity-color-platinum,
+.rarity-color-gold,
+.rarity-color-shatterfoil,
+.rarity-color-prismatic,
+.rarity-color-parallel,
+.rarity-color-platinum-rare,
+.rarity-color-mosaic,
+.rarity-color-starfoil,
+.rarity-color-premium-gold,
+.rarity-color-gold-secret,
+.rarity-color-extra-secret,
+.rarity-color-grand-master,
+.rarity-color-pharaoh,
+.rarity-color-short-print {
+  font-weight: 600;
+}
+
+.card-tile-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px 8px;
+}
+
+.move-btn {
+  font-size: 11px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+
+.stepper-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.stepper-value {
+  min-width: 16px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 13px;
+}

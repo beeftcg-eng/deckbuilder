@@ -1,0 +1,191 @@
+/* Welcome tour (WelcomeTour.tsx): the outlined part of the screen, the rest dimmed, and a card beside it. */
+.tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+}
+
+.tour-dim {
+  position: absolute;
+  inset: 0;
+  background: #000000a6;
+}
+
+.tour-spotlight {
+  position: absolute;
+  border-radius: 10px;
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 9999px #000000a6;
+  transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease;
+  pointer-events: none;
+}
+
+.tour-card {
+  position: absolute;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: 0 12px 40px #00000080;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  outline: none;
+}
+
+.tour-card h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.tour-card p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.tour-step {
+  font-size: 12px;
+}
+
+.tour-language {
+  margin-top: 4px;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.tour-spacer {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spotlight {
+    transition: none;
+  }
+}
+
+/* Collection value over time (ValueChart.tsx). */
+.value-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.value-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13px;
+}
+
+.value-chart-title {
+  font-weight: 600;
+}
+
+.value-chart-change.up {
+  color: var(--success);
+}
+
+.value-chart-change.down {
+  color: var(--danger);
+}
+
+.value-chart-ranges {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.value-chart-range {
+  padding: 2px 8px;
+  font-size: 12px;
+}
+
+.value-chart-svg {
+  width: 100%;
+  height: 64px;
+  display: block;
+}
+
+.value-chart-area {
+  fill: var(--accent);
+  opacity: 0.15;
+}
+
+.value-chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.value-chart-note {
+  font-size: 13px;
+}
+
+/* Price alerts on wishlist rows (PriceAlertEditor.tsx). */
+.price-alert-btn {
+  padding: 2px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.price-alert-btn.set {
+  border-color: var(--accent);
+}
+
+.price-alert-btn.hit {
+  border-color: var(--success);
+  color: var(--success);
+  font-weight: 600;
+}
+
+.price-alert-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: -2px 0 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.price-alert-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.price-alert-editor input {
+  width: 120px;
+}
+
+.price-alert-help {
+  flex-basis: 100%;
+  font-size: 12px;
+}
+
+/* Phones: a wishlist row wraps its buttons under the card name instead of squeezing it. */
+@media (max-width: 640px) {
+  .wishlist-row {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .wishlist-row-name {
+    flex-basis: calc(100% - 52px);
+    white-space: normal;
+  }
+}

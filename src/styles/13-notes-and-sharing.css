@@ -1,0 +1,133 @@
+/* A deck's notes in the deck view (DeckNotes). */
+.deck-notes {
+  margin: 8px 18px 0;
+  padding: 8px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.deck-notes-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.deck-notes-toggle {
+  background: none;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  padding: 2px 0;
+}
+
+.deck-notes-body {
+  white-space: pre-wrap;
+  line-height: 1.5;
+  font-size: 13px;
+}
+
+.deck-notes-text {
+  width: 100%;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.deck-notes-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.deck-notes-actions > span {
+  margin-right: auto;
+}
+
+/* Share links: the Share dialog (ShareDeckModal) and a shared deck opened from a link (SharedDeckView),
+   which covers the app but stays under dialogs (z 10) so its Export / card details still open on top. */
+.share-modal {
+  width: 520px;
+  gap: 12px;
+}
+
+.share-intro {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.share-link {
+  width: 100%;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+
+.share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.share-message {
+  margin: 0;
+  font-size: 13px;
+  color: var(--warning);
+}
+
+.shared-deck-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.shared-deck-layer > .deck-view {
+  flex: 1 0 auto;
+}
+
+.fv-shared-by {
+  font-size: 12px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.shared-need-cards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 10px 18px;
+  background: var(--bg-elevated-2);
+  border-bottom: 1px solid var(--accent);
+  font-size: 13px;
+}
+
+.shared-status {
+  margin: auto;
+  max-width: 420px;
+  padding: 24px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.shared-status h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.shared-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}

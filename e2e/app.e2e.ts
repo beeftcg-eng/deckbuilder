@@ -49,6 +49,28 @@ test('builds a deck from the card browser', async ({ app, isMobile }) => {
 test.describe('with a deck open', () => {
   test.use({ startDecks: [savedDeck('d1', 'Purple Crew', LEGAL_MAIN)], openFirst: true })
 
+  test('the stats fold into one line, and the less-used buttons into More', async ({ app }) => {
+    await app.getByRole('button', { name: /Edit deck/ }).click()
+    const panel = app.locator('.deck-panel')
+    const bar = panel.locator('.deck-overview-bar')
+    // Closed to start: the summary says it's legal, the curve stays out of the way.
+    await expect(bar).toContainText('✓ Legal')
+    await expect(panel.locator('.cost-curve')).toBeHidden()
+    await bar.click()
+    await expect(panel.locator('.cost-curve')).toBeVisible()
+    await expect(panel.locator('.legality-panel.legal')).toBeVisible()
+    // The More menu opens fully on screen, phone included.
+    await panel.getByRole('button', { name: /^More/ }).click()
+    const menu = panel.locator('.more-menu-list')
+    await expect(menu.getByRole('button', { name: /Duplicate/ })).toBeVisible()
+    const box = (await menu.boundingBox())!
+    const width = app.viewportSize()!.width
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(width)
+    await app.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+  })
+
   test('Ctrl+K finds the deck and opens its export', async ({ app, isMobile }) => {
     if (isMobile) {
       await openSidebar(app)

@@ -9,6 +9,9 @@ import { computeDeckStats } from '../shared/deckStats'
 import { missingForDeck, neededByPool, poolKey, totalPrice } from '../shared/collection'
 import { LegalityPanel } from './LegalityPanel'
 import { DeckStats } from './DeckStats'
+import { DeckOverview } from './DeckOverview'
+import { MoreMenu } from './MoreMenu'
+import { FormatNote } from './FormatNote'
 import { FolderPicker } from './FolderPicker'
 import { DeckLockButton } from './DeckLockButton'
 import { PairingsSyncReminder } from './PairingsSyncReminder'
@@ -182,34 +185,8 @@ function DeckEditor({ deck }: { deck: Deck }) {
         <button className="btn" onClick={() => setDeckViewing(true)} title={t.deckEditor.viewTitle}>
           {t.deckEditor.view}
         </button>
-        <button className="btn" onClick={handleWishlistDeck} title={t.deckEditor.wishlistDeckTitle}>
-          {t.deckEditor.wishlistDeck}
-        </button>
-        <button
-          className="btn"
-          onClick={handleWishlistMissing}
-          disabled={toWishlistCopies === 0}
-          title={t.deckEditor.wishlistMissingTitle}
-        >
-          {t.deckEditor.wishlistMissing}
-          {toWishlistCopies > 0 ? ` (${toWishlistCopies})` : ''}
-        </button>
-        <button className="btn" onClick={handleMarkOwned} disabled={markingOwned} title={t.deckEditor.markOwnedTitle}>
-          {markingOwned ? t.deckEditor.marking : t.deckEditor.markOwned}
-        </button>
         <button className="btn" onClick={() => setShowSampleHand(true)} title={t.deckEditor.sampleHandTitle}>
           {t.deckEditor.sampleHand}
-        </button>
-        <button className="btn" onClick={() => setShowProxies(true)} title={t.proxies.buttonTitle}>
-          {t.proxies.button}
-        </button>
-        {adapter.hasPrices && (
-          <button className="btn" onClick={() => setShowBuyList(true)} title={t.buyList.buttonTitle}>
-            {t.buyList.button}
-          </button>
-        )}
-        <button className="btn" onClick={() => duplicateDeck(deck.id)} title={t.deckEditor.duplicateTitle}>
-          {t.deckEditor.duplicate}
         </button>
         <select
           value=""
@@ -230,24 +207,57 @@ function DeckEditor({ deck }: { deck: Deck }) {
             </option>
           ))}
         </select>
+        <MoreMenu label={t.deckEditor.more} title={t.deckEditor.moreTitle} badge={{ count: toWishlistCopies, label: t.deckEditor.moreBadge(toWishlistCopies) }}>
+          <button className="btn" onClick={handleWishlistDeck} title={t.deckEditor.wishlistDeckTitle}>
+            {t.deckEditor.wishlistDeck}
+          </button>
+          <button
+            className="btn"
+            onClick={handleWishlistMissing}
+            disabled={toWishlistCopies === 0}
+            title={t.deckEditor.wishlistMissingTitle}
+          >
+            {t.deckEditor.wishlistMissing}
+            {toWishlistCopies > 0 ? ` (${toWishlistCopies})` : ''}
+          </button>
+          <button className="btn" onClick={handleMarkOwned} disabled={markingOwned} title={t.deckEditor.markOwnedTitle}>
+            {markingOwned ? t.deckEditor.marking : t.deckEditor.markOwned}
+          </button>
+          <button className="btn" onClick={() => setShowProxies(true)} title={t.proxies.buttonTitle}>
+            {t.proxies.button}
+          </button>
+          {adapter.hasPrices && (
+            <button className="btn" onClick={() => setShowBuyList(true)} title={t.buyList.buttonTitle}>
+              {t.buyList.button}
+            </button>
+          )}
+          <button className="btn" onClick={() => duplicateDeck(deck.id)} title={t.deckEditor.duplicateTitle}>
+            {t.deckEditor.duplicate}
+          </button>
+        </MoreMenu>
       </div>
 
       {message && <div className="text-dim">{message}</div>}
 
-      {format?.description && <div className="format-description text-dim">{formatDescription(deck.gameId, format)}</div>}
+      {format?.description && <FormatNote text={formatDescription(deck.gameId, format) ?? format.description} />}
 
       {(deck.gameId === 'riftbound' || deck.gameId === 'onepiece') && <CommunityStartHint deck={deck} />}
       {isCommunityGame(deck.gameId) && !locked && ((deck.zones.main ?? []).length > 0 || (deck.zones.battlefields ?? []).length > 0) && <DeckSuggestions deck={deck} />}
 
-      {result && (
-        <LegalityPanel
-          result={result}
-          banList={adapter.legalitySource === 'local' ? { reviewedAt: format?.reviewedAt, onEdit: () => setShowBanList(true) } : undefined}
-          onViewList={adapter.legalitySource === 'api' && catalogs[deck.gameId] ? () => setViewingBanList(true) : undefined}
-        />
-      )}
-
-      <DeckStats stats={stats} toBuy={tracking ? totalPrice(missing) : null} gameHasPrices={adapter.hasPrices} showSubtypeStats={Boolean(adapter.showSubtypeStats)} />
+      <DeckOverview
+        stats={stats}
+        legality={result}
+        legalityPanel={
+          result && (
+            <LegalityPanel
+              result={result}
+              banList={adapter.legalitySource === 'local' ? { reviewedAt: format?.reviewedAt, onEdit: () => setShowBanList(true) } : undefined}
+              onViewList={adapter.legalitySource === 'api' && catalogs[deck.gameId] ? () => setViewingBanList(true) : undefined}
+            />
+          )
+        }
+        statsPanel={<DeckStats stats={stats} toBuy={tracking ? totalPrice(missing) : null} gameHasPrices={adapter.hasPrices} showSubtypeStats={Boolean(adapter.showSubtypeStats)} />}
+      />
 
       <div className="deck-zones">
         {zones.map((zone) => {

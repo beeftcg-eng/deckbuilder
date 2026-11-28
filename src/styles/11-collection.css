@@ -1,0 +1,223 @@
+/* Collection panel */
+.col-tabs {
+  flex-shrink: 0;
+}
+
+.col-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.col-controls .search-input {
+  flex: 1;
+}
+
+.col-copies {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.col-note {
+  font-size: 12px;
+}
+
+.col-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.col-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+}
+
+.col-card-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Room for the name first; when the row is too narrow the rest wraps below it. */
+  flex: 1 1 170px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.col-name {
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.col-meta {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.col-finish {
+  white-space: nowrap;
+  color: var(--text-dim);
+  text-decoration: none;
+}
+
+.col-finish:hover,
+.col-finish-set {
+  color: var(--accent);
+}
+
+.copy-details-modal p {
+  margin: 0;
+}
+
+.copy-details-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+.copy-details-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.copy-details-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.col-price {
+  min-width: 56px;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 12px;
+}
+
+.col-select-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.col-select-bar .btn-danger {
+  margin-left: auto;
+}
+
+.col-select {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+.col-batches summary {
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.col-batches[open] summary {
+  margin-bottom: 6px;
+}
+
+.col-batches .col-list {
+  margin-top: 6px;
+}
+
+.col-batch-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.col-for-trade {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.col-set-info {
+  flex: 1 1 170px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.col-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--bg-elevated-2);
+  overflow: hidden;
+}
+
+.col-progress-fill {
+  height: 100%;
+  background: var(--accent);
+}
+
+.stage-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 14px;
+  font-weight: 400;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Re-ordering decks */
+.deck-row.dragging {
+  opacity: 0.4;
+}
+
+.deck-row.drop-before {
+  box-shadow: 0 -2px 0 var(--accent);
+}
+
+.deck-row.drop-after {
+  box-shadow: 0 2px 0 var(--accent);
+}
+
+.deck-row-reorder {
+  display: none;
+  flex-direction: column;
+  line-height: 0.7;
+}
+
+.deck-row:hover .deck-row-reorder,
+.deck-row:focus-within .deck-row-reorder {
+  display: flex;
+}
+
+.deck-row-reorder .deck-row-delete {
+  font-size: 8px;
+  padding: 1px 4px;
+}
+
+.deck-row-reorder .deck-row-delete:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.deck-row-reorder .deck-row-delete:disabled {
+  opacity: 0.25;
+  cursor: default;
+}

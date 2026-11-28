@@ -1,0 +1,153 @@
+/* Deck panel */
+.deck-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.deck-panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.deck-name-input {
+  flex: 1 1 120px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.format-description {
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+
+.format-description-toggle {
+  margin-left: 4px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.legality-panel {
+  border-radius: var(--radius);
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.legality-panel.legal .legality-summary {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.legality-panel.illegal .legality-summary {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.legality-issues {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+
+.legality-issues li.error {
+  color: var(--danger);
+}
+
+.legality-issues li.warning {
+  color: var(--warning);
+}
+
+.deck-zones {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.deck-zone-header {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: var(--text-dim);
+}
+
+.deck-zone-empty {
+  font-size: 12px;
+}
+
+.deck-zone-entries {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.deck-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+}
+
+/* Re-ordering cards within a deck zone (same pattern as .deck-row's own re-ordering above). */
+.deck-entry.dragging {
+  opacity: 0.4;
+}
+
+.deck-entry.drop-before {
+  box-shadow: 0 -2px 0 var(--accent);
+}
+
+.deck-entry.drop-after {
+  box-shadow: 0 2px 0 var(--accent);
+}
+
+.deck-entry-thumb {
+  width: 28px;
+  height: 39px;
+  object-fit: cover;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.deck-entry-name {
+  flex: 1;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rune-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rune-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-elevated);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
