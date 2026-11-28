@@ -188,6 +188,8 @@ export interface AppState {
   setDeckShareToken: (deckId: string, token: string | null) => Promise<void>
   /** Saves a deck's notes. Works on a locked deck too: notes aren't the list. */
   setDeckNotes: (deckId: string, notes: string) => Promise<void>
+  /** Saves a deck's primer (DeckPrimer.tsx); empty removes it. */
+  setDeckPrimer: (deckId: string, primer: string) => Promise<void>
   /** Replaces a deck's sideboard plans (MatchupPlans.tsx); works on locked decks, like notes. */
   setMatchupPlans: (deckId: string, plans: MatchupPlan[]) => Promise<void>
   /** Files a deck under a folder ('' takes it out). Works on a locked deck: it's filing, not the list. */

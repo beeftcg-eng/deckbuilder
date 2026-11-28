@@ -1,4 +1,5 @@
 import type { AppSettings, Deck, DeckCardEntry, DeckFreeTextEntry } from '../../shared/types'
+import { PRIMER_MAX_LENGTH } from '../../shared/markdown'
 import { getAdapter } from '../../shared/games/registry'
 import { parseDecklistText } from '../../shared/importDeck'
 import { SAMPLE_DECKS } from '../../shared/sampleDecks'
@@ -197,6 +198,15 @@ export function createDecksSlice(ctx: StoreContext) {
       if (!deck || (deck.notes ?? '') === text) return
       const { notes: _previous, ...rest } = deck
       const next: Deck = text ? { ...rest, notes: text } : rest
+      set((s) => ({ decks: s.decks.map((d) => (d.id === deckId ? next : d)) }))
+      await persistDeck(next, { keepUpdatedAt: true })
+    },
+    setDeckPrimer: async (deckId, primer) => {
+      const deck = get().decks.find((d) => d.id === deckId)
+      const text = primer.replace(/\s+$/, '').slice(0, PRIMER_MAX_LENGTH)
+      if (!deck || (deck.primer ?? '') === text) return
+      const { primer: _previous, ...rest } = deck
+      const next: Deck = text ? { ...rest, primer: text } : rest
       set((s) => ({ decks: s.decks.map((d) => (d.id === deckId ? next : d)) }))
       await persistDeck(next, { keepUpdatedAt: true })
     },

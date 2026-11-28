@@ -7,6 +7,7 @@
 import type { Deck, DeckCardEntry, DeckFreeTextEntry, GameId, SharedDeck } from './types'
 import { GAME_LIST } from './games/registry'
 import { sanitizeTags } from './deckTags'
+import { PRIMER_MAX_LENGTH } from './markdown'
 
 export const SHARE_BASE_URL = 'https://beeftcg-eng.github.io/deckbuilder/'
 
@@ -67,6 +68,7 @@ export function normalizeSharedDeck(row: unknown): SharedDeck | null {
     formatId: typeof data.formatId === 'string' ? data.formatId : '',
     ...(typeof data.iconCardId === 'string' ? { iconCardId: data.iconCardId } : {}),
     ...(sanitizeTags(data.tags) ? { tags: sanitizeTags(data.tags) } : {}),
+    ...(typeof data.primer === 'string' && data.primer.trim() ? { primer: data.primer.slice(0, PRIMER_MAX_LENGTH) } : {}),
     zones: recordOf(data.zones, cardEntries),
     freeTextZones: recordOf(data.freeTextZones, freeTextEntries),
     createdAt: typeof data.createdAt === 'string' ? data.createdAt : updatedAt,

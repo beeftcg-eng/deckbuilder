@@ -113,6 +113,19 @@ export const en = {
   },
 
   /** A deck's own notes (DeckNotes.tsx). */
+  primer: {
+    title: '📖 Primer',
+    write: 'Write a primer',
+    writeTab: 'Write',
+    previewTab: 'Preview',
+    empty: 'No primer yet: a guide for other players on how the deck plays. It shows on the share link.',
+    emptyPreview: 'Nothing to preview yet.',
+    placeholder: '## Game plan\nWhat the deck wants to do…\n\n## Mulligans\n- Keep hands with…\n\n## Matchups\n**Aggro**: …',
+    syntax: '## Heading · **bold** · *italic* · - list · 1. list · > quote · [link](https://…)',
+    public: 'Anyone with the share link (or the public page) can read this.',
+    contents: 'Contents',
+  },
+
   deckNotes: {
     title: '📝 Notes',
     empty: 'No notes yet: your sideboard plan, mulligans, how the matchups go…',

@@ -173,6 +173,8 @@ export interface Deck {
   shareToken?: string
   /** Your own notes on the deck (sideboard plan, mulligans, matchups). Synced, never shown on a share link. */
   notes?: string
+  /** A guide for other players, in simple Markdown (markdown.ts). Synced, and shown on the share link and public page. */
+  primer?: string
   /** What to side in and out against each opponent (MatchupPlans.tsx). Synced, never shown on a share link. */
   matchupPlans?: MatchupPlan[]
   /** The folder it's filed under in the deck lists (deckFolders.ts); unset = not in one. Synced with the deck. */

@@ -106,6 +106,19 @@ export const pt: Messages = {
     locked: 'O deck está bloqueado, então não pode voltar a uma lista anterior até você desbloqueá-lo.',
   },
 
+  primer: {
+    title: '📖 Guia',
+    write: 'Escrever um guia',
+    writeTab: 'Escrever',
+    previewTab: 'Prévia',
+    empty: 'Ainda não há guia: uma explicação para outros jogadores de como o deck joga. Aparece no link de compartilhamento.',
+    emptyPreview: 'Ainda não há nada para mostrar.',
+    placeholder: '## Plano de jogo\nO que o deck quer fazer…\n\n## Mulligans\n- Mantenha mãos com…\n\n## Confrontos\n**Aggro**: …',
+    syntax: '## Título · **negrito** · *itálico* · - lista · 1. lista · > citação · [link](https://…)',
+    public: 'Qualquer pessoa com o link de compartilhamento (ou a página pública) pode ler isto.',
+    contents: 'Conteúdo',
+  },
+
   deckNotes: {
     title: '📝 Notas',
     empty: 'Ainda sem notas: seu plano de side, o que mulligar, como vão os confrontos…',

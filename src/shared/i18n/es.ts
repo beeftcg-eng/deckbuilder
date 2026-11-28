@@ -106,6 +106,19 @@ export const es: Messages = {
     locked: 'El mazo está bloqueado, así que no puede volver a una lista anterior hasta que lo desbloquees.',
   },
 
+  primer: {
+    title: '📖 Guía',
+    write: 'Escribir una guía',
+    writeTab: 'Escribir',
+    previewTab: 'Vista previa',
+    empty: 'Aún no hay guía: una explicación para otros jugadores de cómo se juega el mazo. Se ve en el enlace para compartir.',
+    emptyPreview: 'Aún no hay nada que mostrar.',
+    placeholder: '## Plan de juego\nQué busca hacer el mazo…\n\n## Mulligans\n- Quédate con manos que…\n\n## Enfrentamientos\n**Aggro**: …',
+    syntax: '## Título · **negrita** · *cursiva* · - lista · 1. lista · > cita · [enlace](https://…)',
+    public: 'Cualquiera con el enlace para compartir (o la página pública) puede leer esto.',
+    contents: 'Contenido',
+  },
+
   deckNotes: {
     title: '📝 Notas',
     empty: 'Todavía no hay notas: tu plan de side, qué mulliganear, cómo van los enfrentamientos…',

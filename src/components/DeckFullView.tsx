@@ -14,6 +14,7 @@ import { CardDetailModal } from './CardDetailModal'
 import { DeckLockButton } from './DeckLockButton'
 import { PairingsRecordStrip } from './PairingsRecordStrip'
 import { DeckNotes } from './DeckNotes'
+import { DeckPrimer } from './DeckPrimer'
 import { MatchupPlans } from './MatchupPlans'
 import { RotationBadge } from './RotationBadge'
 import { FolderPicker } from './FolderPicker'
@@ -347,6 +348,7 @@ export function DeckFullView({ deck, format, cardsById, onEdit, shared }: Props)
 
       {!readOnly && <PairingsRecordStrip deck={deck} />}
       {!readOnly && <PairingsSyncReminder deck={deck} inset />}
+      <DeckPrimer deck={deck} readOnly={readOnly} />
       {!readOnly && <DeckNotes deck={deck} />}
       {!readOnly && <MatchupPlans deck={deck} cardsById={cardsById} />}
       {!readOnly && isCommunityGame(deck.gameId) && <DeckMetaCompare deck={deck} />}

@@ -53,6 +53,12 @@ describe('normalizeSharedDeck', () => {
     expect(shared.deck.locked).toBeUndefined()
   })
 
+  it('shows the primer, which is meant for other players, but never the private notes', () => {
+    const shared = normalizeSharedDeck({ ...row, data: { ...row.data, primer: '## Game plan' } })!
+    expect(shared.deck.primer).toBe('## Game plan')
+    expect(shared.deck.notes).toBeUndefined()
+  })
+
   it('treats a dead link or an unknown game as nothing to show', () => {
     expect(normalizeSharedDeck(null)).toBeNull()
     expect(normalizeSharedDeck({ ...row, game_id: 'chess' })).toBeNull()

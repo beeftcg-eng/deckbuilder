@@ -131,3 +131,93 @@
   gap: 8px;
   margin-top: 12px;
 }
+
+/* A deck's primer (DeckPrimer.tsx) and the Markdown it's written in (Markdown.tsx). */
+.primer-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.primer-tabs .btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.primer-syntax {
+  font-size: 11px;
+}
+
+.markdown {
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown h3,
+.markdown h4,
+.markdown h5 {
+  margin: 14px 0 4px;
+  scroll-margin-top: 12px;
+}
+
+.markdown h3 {
+  font-size: 16px;
+}
+
+.markdown h4 {
+  font-size: 14px;
+}
+
+.markdown h5 {
+  font-size: 13px;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol,
+.markdown blockquote {
+  margin: 6px 0;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 20px;
+}
+
+.markdown blockquote {
+  padding-left: 10px;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-dim);
+}
+
+.markdown code {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--bg-elevated-2);
+  font-size: 12px;
+}
+
+.markdown a {
+  color: var(--accent);
+}
+
+.markdown-toc {
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 12px;
+}
+
+.markdown-toc ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+
+.markdown-toc-sub {
+  margin-left: 12px;
+}
