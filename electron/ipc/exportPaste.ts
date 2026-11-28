@@ -27,11 +27,20 @@ export function registerExportIpc(): void {
     shell.showItemInFolder(path)
   })
 
+  /** The save dialog's file type, from the suggested name's extension. */
+  const saveFilter = (name: string): Electron.FileFilter => {
+    const ext = name.toLowerCase().split('.').pop()
+    if (ext === 'csv') return { name: t.main.csvFiles, extensions: ['csv'] }
+    if (ext === 'ydk') return { name: t.main.ydkFiles, extensions: ['ydk'] }
+    if (ext === 'json') return { name: t.main.jsonFiles, extensions: ['json'] }
+    return { name: t.main.textFiles, extensions: ['txt'] }
+  }
+
   ipcMain.handle('export:saveFile', async (e, content: string, suggestedName: string): Promise<boolean> => {
     const win = BrowserWindow.fromWebContents(e.sender)
     const options: Electron.SaveDialogOptions = {
       defaultPath: suggestedName,
-      filters: suggestedName.toLowerCase().endsWith('.csv') ? [{ name: t.main.csvFiles, extensions: ['csv'] }] : [{ name: t.main.textFiles, extensions: ['txt'] }],
+      filters: [saveFilter(suggestedName)],
     }
     const result = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options)
     if (result.canceled || !result.filePath) return false

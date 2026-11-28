@@ -623,6 +623,12 @@ export const es: Messages = {
   },
 
   exportDeck: {
+    exportAs: 'Exportar como',
+    simFormats: { text: 'Texto', ydk: '.ydk (EDOPro, YGO Omega)', optcgsim: 'OPTCGSim (4xOP01-016)', tts: 'Tabletop Simulator' },
+    saveAs: (ext) => `Guardar .${ext}`,
+    ttsHint: 'Guárdalo en la carpeta “Saved Objects” de Tabletop Simulator (Documentos/My Games/Tabletop Simulator/Saves/Saved Objects) y cárgalo desde Objects → Saved Objects. Cada parte del mazo es su propia pila.',
+    ydkHint: 'Pon el archivo en la carpeta “deck” de EDOPro, o impórtalo en YGO Omega o YGOPRODeck.',
+    optcgsimHint: 'Pégalo en el constructor de mazos de OPTCGSim (Import) o en un sitio de mazos de One Piece.',
     showQr: 'Mostrar como código QR',
     hideQr: 'Ocultar código QR',
     qrLabel: 'Código QR del código de mazo',
@@ -1786,6 +1792,8 @@ export const es: Messages = {
     jpegImage: 'Imagen JPEG',
     pdfFile: 'Documento PDF',
     csvFiles: 'Hoja de cálculo CSV',
+    ydkFiles: 'Mazo de Yu-Gi-Oh!',
+    jsonFiles: 'Objeto de Tabletop Simulator',
   },
 
   themes: {

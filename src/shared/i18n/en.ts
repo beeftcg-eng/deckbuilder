@@ -635,6 +635,12 @@ export const en = {
   },
 
   exportDeck: {
+    exportAs: 'Export as',
+    simFormats: { text: 'Text', ydk: '.ydk (EDOPro, YGO Omega)', optcgsim: 'OPTCGSim (4xOP01-016)', tts: 'Tabletop Simulator' },
+    saveAs: (ext: string) => `Save .${ext}`,
+    ttsHint: 'Save it in Tabletop Simulator’s “Saved Objects” folder (Documents/My Games/Tabletop Simulator/Saves/Saved Objects), then load it from Objects → Saved Objects. Each part of the deck is its own pile.',
+    ydkHint: 'Put the file in EDOPro’s “deck” folder, or import it in YGO Omega or YGOPRODeck.',
+    optcgsimHint: 'Paste this into OPTCGSim’s deck builder (Import), or a One Piece deck site.',
     showQr: 'Show as QR code',
     hideQr: 'Hide QR code',
     qrLabel: 'QR code of the deck code',
@@ -1755,6 +1761,8 @@ export const en = {
     jpegImage: 'JPEG Image',
     pdfFile: 'PDF document',
     csvFiles: 'CSV spreadsheet',
+    ydkFiles: 'Yu-Gi-Oh! deck',
+    jsonFiles: 'Tabletop Simulator object',
   },
 
   /** Theme names, by theme id (shared/themes.ts). */

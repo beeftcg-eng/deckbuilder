@@ -193,3 +193,15 @@
     gap: 8px;
   }
 }
+
+/* Export's "Export as" picker: text, or a simulator's deck file (shared/simExport.ts). */
+.export-as {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.export-as-hint {
+  font-size: 12px;
+}

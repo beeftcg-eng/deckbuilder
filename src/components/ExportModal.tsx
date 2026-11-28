@@ -8,6 +8,7 @@ import { dataUrlBytes, imageExtension } from '../shared/exportImage'
 import { t } from '../shared/i18n'
 import { deckToCode } from '../shared/riftboundDeckCode'
 import { qrPath } from '../lib/qrCode'
+import { SIM_FILE_EXTENSION, buildSimExport, simFormatsFor, type SimFormat } from '../shared/simExport'
 
 interface Props {
   deck: Deck
@@ -23,7 +24,10 @@ function isDesktopApp(): boolean {
 
 export function ExportModal({ deck, format, cardsById, onClose }: Props) {
   const adapter = getAdapter(deck.gameId)
-  const text = buildExportText(deck, adapter, format.label, cardsById)
+  const simFormats = simFormatsFor(deck.gameId)
+  const [exportAs, setExportAs] = useState<'text' | SimFormat>('text')
+  const text = exportAs === 'text' ? buildExportText(deck, adapter, format.label, cardsById) : buildSimExport(exportAs, deck, cardsById)
+  const extension = exportAs === 'text' ? 'txt' : SIM_FILE_EXTENSION[exportAs]
   const [pasteUrl, setPasteUrl] = useState<string | null>(null)
   const [pasteError, setPasteError] = useState<string | null>(null)
   const [pasting, setPasting] = useState(false)
@@ -79,7 +83,7 @@ export function ExportModal({ deck, format, cardsById, onClose }: Props) {
   }
 
   async function handleSaveFile() {
-    await window.api.exportSaveFile(text, `${deck.name.replace(/[^a-z0-9-_ ]/gi, '_')}.txt`)
+    await window.api.exportSaveFile(text, `${deck.name.replace(/[^a-z0-9-_ ]/gi, '_')}.${extension}`)
   }
 
   async function handleGenerateImage() {
@@ -114,13 +118,25 @@ export function ExportModal({ deck, format, cardsById, onClose }: Props) {
           {t.common.close}
         </button>
       </div>
+      <label className="export-as">
+        {t.exportDeck.exportAs}{' '}
+        <select value={exportAs} onChange={(e) => { setExportAs(e.target.value as 'text' | SimFormat); setPasteUrl(null) }}>
+          <option value="text">{t.exportDeck.simFormats.text}</option>
+          {simFormats.map((f) => (
+            <option key={f} value={f}>
+              {t.exportDeck.simFormats[f]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {exportAs !== 'text' && <div className="text-dim export-as-hint">{t.exportDeck[`${exportAs}Hint`]}</div>}
       <textarea className="export-textarea" readOnly value={text} />
       <div className="export-actions">
         <button className="btn" onClick={handleCopy}>
           {copied ? t.common.copied : t.exportCommon.copyToClipboard}
         </button>
         <button className="btn" onClick={handleSaveFile}>
-          {t.exportCommon.saveTxt}
+          {exportAs === 'text' ? t.exportCommon.saveTxt : t.exportDeck.saveAs(extension)}
         </button>
         <button className="btn btn-primary" onClick={handlePaste} disabled={pasting}>
           {pasting ? t.exportCommon.uploading : t.exportCommon.pasteLink}
