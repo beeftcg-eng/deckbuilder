@@ -246,3 +246,116 @@
     border-radius: 0;
   }
 }
+
+/* 🌍 Public decks (PublicDecksModal.tsx) and the ♥ on a public deck (LikeButton.tsx). */
+.public-decks-modal {
+  width: 680px;
+  gap: 10px;
+}
+
+.public-decks-intro {
+  margin: 0;
+  font-size: 12px;
+}
+
+.public-decks-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.public-decks-filters input[type='search'] {
+  flex: 1;
+  min-width: 140px;
+}
+
+.public-decks-sort {
+  display: flex;
+  gap: 4px;
+}
+
+.public-decks-sort .btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.public-decks-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.public-deck-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.public-deck-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.public-deck-open:hover {
+  border-color: var(--border-strong);
+}
+
+.public-deck-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.public-deck-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-deck-meta {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.public-decks-empty,
+.public-decks-more {
+  align-self: center;
+}
+
+.like-btn {
+  white-space: nowrap;
+}
+
+.like-btn.liked {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Phones: a public deck's details wrap onto a second line instead of being cut off. */
+@media (max-width: 640px) {
+  .public-deck-meta {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+}

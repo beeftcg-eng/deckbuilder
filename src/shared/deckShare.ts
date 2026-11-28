@@ -57,7 +57,7 @@ function recordOf<T>(value: unknown, entries: (v: unknown) => T[]): Record<strin
  */
 export function normalizeSharedDeck(row: unknown): SharedDeck | null {
   if (row == null || typeof row !== 'object') return null
-  const r = row as { game_id?: unknown; data?: unknown; updated_at?: unknown; owner_name?: unknown }
+  const r = row as { game_id?: unknown; data?: unknown; updated_at?: unknown; owner_name?: unknown; public?: unknown; likes?: unknown; liked?: unknown }
   if (!isGameId(r.game_id) || r.data == null || typeof r.data !== 'object') return null
   const data = r.data as Record<string, unknown>
   const updatedAt = typeof r.updated_at === 'string' ? r.updated_at : new Date().toISOString()
@@ -79,14 +79,18 @@ export function normalizeSharedDeck(row: unknown): SharedDeck | null {
     deck,
     ownerName: typeof r.owner_name === 'string' && r.owner_name.trim() ? r.owner_name.slice(0, 80) : null,
     updatedAt,
+    ...(typeof r.public === 'boolean' ? { public: r.public, likes: typeof r.likes === 'number' ? r.likes : 0, liked: r.liked === true } : {}),
   }
 }
 
-/** Reads a shared deck with only the project's anon key (no account needed). Plain fetch: works in Node and the browser. */
-export async function fetchSharedDeck(url: string, anonKey: string, token: string): Promise<SharedDeck | null> {
+/**
+ * Reads a shared deck. No account needed: `bearer` is the anon key, or a signed-in player's access
+ * token so the server can say whether they liked it. Plain fetch: works in Node and the browser.
+ */
+export async function fetchSharedDeck(url: string, anonKey: string, token: string, bearer: string = anonKey): Promise<SharedDeck | null> {
   const res = await fetch(`${url}/rest/v1/rpc/deckbuilder_shared_deck`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+    headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: `Bearer ${bearer}` },
     body: JSON.stringify({ p_token: token }),
   })
   const raw = await res.text()

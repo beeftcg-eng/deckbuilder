@@ -22,6 +22,7 @@ const ImportDeckModal = lazyModal(() => import('./ImportDeckModal'), 'ImportDeck
 const ProxyPrintModal = lazyModal(() => import('./ProxyPrintModal'), 'ProxyPrintModal')
 const TierListModal = lazyModal(() => import('./TierListModal'), 'TierListModal')
 const CommunityListsModal = lazyModal(() => import('./CommunityListsModal'), 'CommunityListsModal')
+const PublicDecksModal = lazyModal(() => import('./PublicDecksModal'), 'PublicDecksModal')
 const CompareDecksModal = lazyModal(() => import('./CompareDecksModal'), 'CompareDecksModal')
 const PairingsAccountModal = lazyModal(() => import('./PairingsAccountModal'), 'PairingsAccountModal')
 const PawmodoroAccountModal = lazyModal(() => import('./PawmodoroAccountModal'), 'PawmodoroAccountModal')
@@ -100,6 +101,7 @@ export function Sidebar() {
   const [showImport, setShowImport] = useState(false)
   const [showProxies, setShowProxies] = useState(false)
   const [showTierLists, setShowTierLists] = useState(false)
+  const [showPublicDecks, setShowPublicDecks] = useState(false)
   // A community list (Riftbound from RiftAtlas, One Piece and Pokémon from Limitless) to start the import window with.
   const [showCommunity, setShowCommunity] = useState(false)
   const [importStart, setImportStart] = useState<{ text: string; name: string } | null>(null)
@@ -119,6 +121,7 @@ export function Sidebar() {
   useCommand('community', () => setShowCommunity(true))
   useCommand('printProxies', () => setShowProxies(true))
   useCommand('tierLists', () => setShowTierLists(true))
+  useCommand('publicDecks', () => setShowPublicDecks(true))
   useCommand('patchNotes', () => setShowPatchNotes(true))
   useCommand('bugReport', () => setShowBugReport(true))
   useCommand('shareApp', () => setShowShareApp(true))
@@ -492,6 +495,9 @@ export function Sidebar() {
               {t.sidebar.communityLists}
             </button>
           )}
+          <button className="btn" onClick={() => setShowPublicDecks(true)} title={t.publicDecks.buttonTitle}>
+            {t.publicDecks.button}
+          </button>
           <button className="btn" onClick={() => setShowImport(true)} title={t.sidebar.importTitle}>
             {t.sidebar.import}
           </button>
@@ -627,6 +633,7 @@ export function Sidebar() {
       )}
 
       {showProxies && <ProxyPrintModal gameId={currentGameId} onClose={() => setShowProxies(false)} />}
+      {showPublicDecks && <PublicDecksModal gameId={currentGameId} onClose={() => setShowPublicDecks(false)} />}
       {showTierLists && <TierListModal gameId={currentGameId} onClose={() => setShowTierLists(false)} />}
       {showImport && (
         <ImportDeckModal

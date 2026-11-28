@@ -51,6 +51,7 @@ import { idbGet, idbGetAll, idbSet, idbDelete, idbReplaceAll } from './idb'
 import { WebSyncStore } from './webSyncStore'
 import { t } from '../shared/i18n'
 import { fetchSharedDeck } from '../shared/deckShare'
+import { fetchPublicDecks, type PublicDeckQuery, type PublicDeckSummary } from '../shared/publicDecks'
 import { applyPriceUpdate, fetchPriceUpdate } from '../shared/priceRefresh'
 import { deckUrlTarget } from '../shared/deckUrl'
 import { migrateFormats } from '../shared/formatMigration'
@@ -463,6 +464,19 @@ async function authorized(): Promise<{ config: SyncConfig; accessToken: string }
   return { config: { ...config, refreshToken }, accessToken }
 }
 
+/** The project to read from, and the signed-in player's access token when there is one (else the anon key). */
+async function readerAuth(): Promise<{ url: string; anonKey: string; bearer: string }> {
+  const stored = await syncStore.getConfig()
+  const pub = toPublicConfig(stored)
+  if (!stored?.refreshToken) return { url: pub.url, anonKey: pub.anonKey, bearer: pub.anonKey }
+  try {
+    const { accessToken } = await authorized()
+    return { url: pub.url, anonKey: pub.anonKey, bearer: accessToken }
+  } catch {
+    return { url: pub.url, anonKey: pub.anonKey, bearer: pub.anonKey }
+  }
+}
+
 const pawmodoro = {
   getConfig: async (): Promise<PawmodoroConfig> => toPublicConfig(await syncStore.getConfig()),
   connect: async (url: string, anonKey: string, email: string, password: string, doSignUp = false): Promise<PawmodoroConfig> => {
@@ -554,8 +568,20 @@ const pawmodoro = {
     await callRpc(config, accessToken, 'deckbuilder_unshare_deck', { p_deck_id: deckId })
   },
   getSharedDeck: async (token: string): Promise<SharedDeck | null> => {
-    const config = toPublicConfig(await syncStore.getConfig())
-    return fetchSharedDeck(config.url, config.anonKey, token)
+    const { url, anonKey, bearer } = await readerAuth()
+    return fetchSharedDeck(url, anonKey, token, bearer)
+  },
+  setDeckPublic: async (deckId: string, isPublic: boolean): Promise<string> => {
+    const { config, accessToken } = await authorized()
+    return (await callRpc(config, accessToken, 'deckbuilder_set_deck_public', { p_deck_id: deckId, p_public: isPublic })) as string
+  },
+  publicDecks: async (query: PublicDeckQuery): Promise<PublicDeckSummary[]> => {
+    const { url, anonKey, bearer } = await readerAuth()
+    return fetchPublicDecks(url, anonKey, bearer, query)
+  },
+  likeDeck: async (token: string, like: boolean): Promise<number> => {
+    const { config, accessToken } = await authorized()
+    return Number(await callRpc(config, accessToken, 'deckbuilder_like_deck', { p_token: token, p_like: like })) || 0
   },
   tradeMatches: async (): Promise<TradeMatch[]> => {
     const { config, accessToken } = await authorized()

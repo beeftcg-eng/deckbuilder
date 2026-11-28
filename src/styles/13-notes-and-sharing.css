@@ -221,3 +221,24 @@
 .markdown-toc-sub {
   margin-left: 12px;
 }
+
+/* Share window: listing the deck on the Public decks page. */
+.share-public {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.share-public-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.share-public-note {
+  margin: 0;
+  font-size: 12px;
+}

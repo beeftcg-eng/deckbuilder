@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron'
 import type { PawmodoroConfig, SharedDeck, TradeListing, TradeMatch, TradeWant, TraderProfile } from '../../src/shared/types'
 import { fetchSharedDeck } from '../../src/shared/deckShare'
+import { fetchPublicDecks, type PublicDeckQuery, type PublicDeckSummary } from '../../src/shared/publicDecks'
 import {
   clearPawmodoroConfig,
   readPawmodoroConfig,
@@ -61,6 +62,19 @@ async function authorizedConfig(): Promise<{ config: StoredConfig; accessToken: 
   const { accessToken, refreshToken } = await refreshAccessToken(config)
   if (refreshToken !== config.refreshToken) await writeConfig({ ...config, refreshToken })
   return { config, accessToken }
+}
+
+/** The project to read from, and the signed-in player's access token when there is one (else the anon key). */
+async function readerAuth(): Promise<{ url: string; anonKey: string; bearer: string }> {
+  const stored = await readConfig()
+  const pub = toPublicConfig(stored)
+  if (!stored?.refreshToken) return { url: pub.url, anonKey: pub.anonKey, bearer: pub.anonKey }
+  try {
+    const { accessToken } = await authorizedConfig()
+    return { url: pub.url, anonKey: pub.anonKey, bearer: accessToken }
+  } catch {
+    return { url: pub.url, anonKey: pub.anonKey, bearer: pub.anonKey }
+  }
 }
 
 async function callRpc(config: StoredConfig, accessToken: string, name: string, params: unknown): Promise<unknown> {
@@ -178,8 +192,23 @@ export function registerPawmodoroIpc(): void {
 
   // No account needed to read a shared deck: the project's anon key is enough.
   ipcMain.handle('pawmodoro:getSharedDeck', async (_e, token: string): Promise<SharedDeck | null> => {
-    const config = toPublicConfig(await readConfig())
-    return fetchSharedDeck(config.url, config.anonKey, token)
+    const { url, anonKey, bearer } = await readerAuth()
+    return fetchSharedDeck(url, anonKey, token, bearer)
+  })
+
+  ipcMain.handle('pawmodoro:setDeckPublic', async (_e, deckId: string, isPublic: boolean): Promise<string> => {
+    const { config, accessToken } = await authorizedConfig()
+    return (await callRpc(config, accessToken, 'deckbuilder_set_deck_public', { p_deck_id: deckId, p_public: isPublic })) as string
+  })
+
+  ipcMain.handle('pawmodoro:publicDecks', async (_e, query: PublicDeckQuery): Promise<PublicDeckSummary[]> => {
+    const { url, anonKey, bearer } = await readerAuth()
+    return fetchPublicDecks(url, anonKey, bearer, query)
+  })
+
+  ipcMain.handle('pawmodoro:likeDeck', async (_e, token: string, like: boolean): Promise<number> => {
+    const { config, accessToken } = await authorizedConfig()
+    return Number(await callRpc(config, accessToken, 'deckbuilder_like_deck', { p_token: token, p_like: like })) || 0
   })
 
   ipcMain.handle('pawmodoro:tradeMatches', async (): Promise<TradeMatch[]> => {

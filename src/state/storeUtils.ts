@@ -186,6 +186,8 @@ export interface AppState {
   setDeckLocked: (deckId: string, locked: boolean) => Promise<void>
   /** Records (or clears) a deck's share-link token. Not an edit, so it isn't undoable and works on a locked deck. */
   setDeckShareToken: (deckId: string, token: string | null) => Promise<void>
+  /** Records that a deck is (or isn't) on the Public decks page, with its share token. */
+  setDeckPublic: (deckId: string, token: string, isPublic: boolean) => Promise<void>
   /** Saves a deck's notes. Works on a locked deck too: notes aren't the list. */
   setDeckNotes: (deckId: string, notes: string) => Promise<void>
   /** Saves a deck's primer (DeckPrimer.tsx); empty removes it. */

@@ -1,4 +1,5 @@
 import { contextBridge, ipcRenderer, clipboard } from 'electron'
+import type { PublicDeckQuery, PublicDeckSummary } from '../src/shared/publicDecks'
 import type {
   AppSettings,
   Binder,
@@ -96,6 +97,12 @@ const api = {
     unshareDeck: (deckId: string): Promise<void> => ipcRenderer.invoke('pawmodoro:unshareDeck', deckId),
     /** Anyone's shared deck by token - no account needed. Null for a dead link. */
     getSharedDeck: (token: string): Promise<SharedDeck | null> => ipcRenderer.invoke('pawmodoro:getSharedDeck', token),
+    /** Lists (or unlists) one of your decks on the Public decks page; makes its share link if needed. Returns the token. */
+    setDeckPublic: (deckId: string, isPublic: boolean): Promise<string> => ipcRenderer.invoke('pawmodoro:setDeckPublic', deckId, isPublic),
+    /** A page of public decks (publicDecks.ts). Works signed out; signed in, it also says which you liked. */
+    publicDecks: (query: PublicDeckQuery): Promise<PublicDeckSummary[]> => ipcRenderer.invoke('pawmodoro:publicDecks', query),
+    /** Likes or un-likes a public deck; its like count after. */
+    likeDeck: (token: string, like: boolean): Promise<number> => ipcRenderer.invoke('pawmodoro:likeDeck', token, like),
     // Fires when this app's own decks/collection/wishlist sync (separate from the trading calls
     // above) applies a background pull - e.g. a deck added on the phone. No payload; the listener
     // just re-fetches via decks.list()/collection.get()/wishlist.list().

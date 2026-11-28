@@ -48,7 +48,13 @@ export function SharedDeckView() {
         deck={shared.deck}
         format={format}
         cardsById={catalog.byId}
-        shared={{ ownerName: shared.ownerName, example: shared.example, onCopy: () => void copy(), onClose: close }}
+        shared={{
+          ownerName: shared.ownerName,
+          example: shared.example,
+          ...(shared.public ? { like: { token: shared.token, likes: shared.likes ?? 0, liked: shared.liked === true } } : {}),
+          onCopy: () => void copy(),
+          onClose: close,
+        }}
       />
     )
   } else if (state === 'ready' && shared) {

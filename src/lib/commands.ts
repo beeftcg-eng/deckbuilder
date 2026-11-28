@@ -11,6 +11,7 @@ export type CommandId =
   | 'community'
   | 'printProxies'
   | 'tierLists'
+  | 'publicDecks'
   | 'patchNotes'
   | 'bugReport'
   | 'shareApp'

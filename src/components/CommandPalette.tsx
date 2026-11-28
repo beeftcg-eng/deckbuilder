@@ -125,6 +125,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     if (__SCANNER__) out.push({ id: 'scan', group: 'create', label: t.scanner.open, keywords: 'camera', run: () => store.setShowScanner(true) })
     out.push(command('create', 'printProxies', t.palette.printProxies, 'pdf'))
     out.push(command('create', 'tierLists', t.tierLists.palette(game.shortName), 'tier list ranking rank content video'))
+    out.push(command('create', 'publicDecks', t.publicDecks.palette(game.shortName), 'public decks browse community likes popular gallery'))
 
     out.push(
       { id: 'sync', group: 'app', label: t.palette.sync(game.shortName), keywords: 'download refresh', run: () => void store.syncCatalog(currentGameId) },

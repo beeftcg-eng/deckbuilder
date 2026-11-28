@@ -187,8 +187,17 @@ export function createDecksSlice(ctx: StoreContext) {
     setDeckShareToken: async (deckId, token) => {
       const deck = get().decks.find((d) => d.id === deckId)
       if (!deck || (deck.shareToken ?? null) === token) return
-      const { shareToken: _previous, ...rest } = deck
-      const next: Deck = token ? { ...rest, shareToken: token } : rest
+      // No link, no listing: stopping sharing takes the deck off the Public decks page too.
+      const { shareToken: _previous, publicAt: _public, ...rest } = deck
+      const next: Deck = token ? { ...rest, shareToken: token, ...(deck.publicAt ? { publicAt: deck.publicAt } : {}) } : rest
+      set((s) => ({ decks: s.decks.map((d) => (d.id === deckId ? next : d)) }))
+      await persistDeck(next, { keepUpdatedAt: true })
+    },
+    setDeckPublic: async (deckId, token, isPublic) => {
+      const deck = get().decks.find((d) => d.id === deckId)
+      if (!deck) return
+      const { publicAt: _previous, ...rest } = deck
+      const next: Deck = { ...rest, shareToken: token, ...(isPublic ? { publicAt: deck.publicAt ?? new Date().toISOString() } : {}) }
       set((s) => ({ decks: s.decks.map((d) => (d.id === deckId ? next : d)) }))
       await persistDeck(next, { keepUpdatedAt: true })
     },

@@ -15,6 +15,7 @@ import { DeckLockButton } from './DeckLockButton'
 import { PairingsRecordStrip } from './PairingsRecordStrip'
 import { DeckNotes } from './DeckNotes'
 import { DeckPrimer } from './DeckPrimer'
+import { LikeButton } from './LikeButton'
 import { MatchupPlans } from './MatchupPlans'
 import { RotationBadge } from './RotationBadge'
 import { FolderPicker } from './FolderPicker'
@@ -46,7 +47,7 @@ interface Props {
    * lock, edit, share or Pairings record - just looking, copying the list, exporting, and copying it
    * into your own decks.
    */
-  shared?: { ownerName: string | null; example?: boolean; onCopy: () => void; onClose: () => void }
+  shared?: { ownerName: string | null; example?: boolean; like?: { token: string; likes: number; liked: boolean }; onCopy: () => void; onClose: () => void }
 }
 
 /**
@@ -291,6 +292,7 @@ export function DeckFullView({ deck, format, cardsById, onEdit, shared }: Props)
               <button className="btn btn-primary" onClick={shared.onCopy}>
                 {t.share.copyToMine}
               </button>
+              {shared.like && <LikeButton {...shared.like} />}
               <button className="btn" onClick={shared.onClose}>
                 {t.share.close}
               </button>

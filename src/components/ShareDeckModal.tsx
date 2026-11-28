@@ -5,6 +5,7 @@ import { isNotSyncedError, shareUrl } from '../shared/deckShare'
 import type { Deck } from '../shared/types'
 import { t } from '../shared/i18n'
 import { lazyModal } from './lazyModal'
+import { ServerUpdateNote } from './ServerUpdateNote'
 
 const PawmodoroAccountModal = lazyModal(() => import('./PawmodoroAccountModal'), 'PawmodoroAccountModal')
 
@@ -12,6 +13,7 @@ const PawmodoroAccountModal = lazyModal(() => import('./PawmodoroAccountModal'),
 export function ShareDeckModal({ deck, onClose }: { deck: Deck; onClose: () => void }) {
   const connected = useAppStore((s) => s.pawmodoroConfig.connected)
   const setDeckShareToken = useAppStore((s) => s.setDeckShareToken)
+  const setDeckPublic = useAppStore((s) => s.setDeckPublic)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
@@ -44,6 +46,21 @@ export function ShareDeckModal({ deck, onClose }: { deck: Deck; onClose: () => v
       await window.api.pawmodoro.unshareDeck(deck.id)
       await setDeckShareToken(deck.id, null)
       setMessage(t.share.stopped)
+    } catch (err) {
+      setMessage(describe(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** Lists the deck on the Public decks page, or takes it off (publicDecks.ts). */
+  async function togglePublic(isPublic: boolean) {
+    setBusy(true)
+    setMessage(null)
+    try {
+      const token = await window.api.pawmodoro.setDeckPublic(deck.id, isPublic)
+      await setDeckPublic(deck.id, token, isPublic)
+      setMessage(isPublic ? t.publicDecks.listed : t.publicDecks.unlisted)
     } catch (err) {
       setMessage(describe(err))
     } finally {
@@ -117,6 +134,16 @@ export function ShareDeckModal({ deck, onClose }: { deck: Deck; onClose: () => v
             </button>
           </div>
         </>
+      )}
+      {connected && (
+        <div className="share-public">
+          <label className="share-public-toggle">
+            <input type="checkbox" checked={Boolean(deck.publicAt)} disabled={busy} onChange={(e) => void togglePublic(e.target.checked)} />
+            <span>{t.publicDecks.listToggle}</span>
+          </label>
+          <p className="text-dim share-public-note">{t.publicDecks.listNote}</p>
+          <ServerUpdateNote version={4} />
+        </div>
       )}
       {message && <p className="share-message">{message}</p>}
     </Modal>

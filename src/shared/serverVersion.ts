@@ -10,6 +10,7 @@ export const SERVER_UPDATES: { version: number; file: string; for: string }[] = 
   { version: 1, file: 'pawmodoro-migration-2026-11-13-usage.sql', for: 'anonymous usage counts' },
   { version: 2, file: 'pawmodoro-migration-2026-11-14-practice-online.sql', for: 'online practice games' },
   { version: 3, file: 'pawmodoro-migration-2026-11-15-online-v2.sql', for: 'private hands and quicker online games' },
+  { version: 4, file: 'pawmodoro-migration-2026-11-28-public-decks.sql', for: 'public decks, likes and syncing card packages' },
 ]
 
 /** What this version of the app needs the server to be at. */

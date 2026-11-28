@@ -171,6 +171,8 @@ export interface Deck {
   locked?: boolean
   /** Set while the deck has a share link (deckShare.ts); synced with the deck so every device knows. */
   shareToken?: string
+  /** Set while the deck is listed on the Public decks page (publicDecks.ts): when it was listed. */
+  publicAt?: string
   /** Your own notes on the deck (sideboard plan, mulligans, matchups). Synced, never shown on a share link. */
   notes?: string
   /** A guide for other players, in simple Markdown (markdown.ts). Synced, and shown on the share link and public page. */
@@ -217,6 +219,11 @@ export interface SharedDeck {
   updatedAt: string
   /** One of the app's own example decks (sampleDecks.ts) rather than someone's link. */
   example?: boolean
+  /** Listed on the Public decks page (publicDecks.ts); servers before update 4 don't say. */
+  public?: boolean
+  likes?: number
+  /** Whether you (signed in) liked it. */
+  liked?: boolean
 }
 
 export interface DeckSummary {
