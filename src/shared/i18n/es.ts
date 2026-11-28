@@ -379,6 +379,28 @@ export const es: Messages = {
     noPrices: 'Todavía no hay precios — “Actualizar datos de cartas” en la barra lateral los carga.',
   },
 
+  cardPackages: {
+    title: 'Paquetes de cartas',
+    button: '📦 Paquetes',
+    buttonTitle: 'Guarda un grupo de cartas (tu set de remoción, un núcleo básico) y añádelo a cualquier mazo de una vez',
+    intro: 'Un paquete es un grupo de cartas que pones en muchos mazos. Guárdalo una vez y añádelo a cualquier mazo de este juego. Las cartas de las que el mazo ya tiene suficientes no cambian.',
+    yours: (game) => `Tus paquetes de ${game}`,
+    none: 'Aún no hay paquetes. Marca algunas cartas abajo para guardar el primero.',
+    add: (n) => `Añadir ${n} ${plural(n, 'carta', 'cartas')}`,
+    inDeck: 'Ya está en el mazo',
+    deleteLabel: (name) => `Borrar el paquete ${name}`,
+    saveHeading: 'Guardar cartas de este mazo como paquete',
+    emptyDeck: 'Este mazo aún no tiene cartas.',
+    namePlaceholder: 'Nombre del paquete, p. ej. Remoción',
+    nameLabel: 'Nombre del paquete',
+    save: (n) => (n === 0 ? 'Guardar paquete' : `Guardar ${n} ${plural(n, 'carta', 'cartas')} como paquete`),
+    untitled: 'Paquete',
+    saved: (name) => `📦 Se guardó «${name}».`,
+    added: (n, name) => `Se ${plural(n, 'añadió', 'añadieron')} ${n} ${plural(n, 'carta', 'cartas')} de «${name}». Deshacer las vuelve a quitar.`,
+    alreadyHas: (name) => `El mazo ya tiene todo lo de «${name}».`,
+    undoAdd: (name) => `Añadir el paquete ${name}`,
+  },
+
   moveCards: {
     title: (name) => `Mover ${name}`,
     thisBinder: 'esta carpeta',

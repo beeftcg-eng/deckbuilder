@@ -10,6 +10,7 @@ import { isPlainObject, readJsonFile, withLock, writeJsonAtomic } from '../lib/j
 import { sanitizeValueHistory } from '../../src/shared/valueHistory'
 import { sanitizePriceAlerts } from '../../src/shared/priceAlerts'
 import { sanitizeListAlerts, sanitizeListWatches } from '../../src/shared/communityMeta'
+import { sanitizePackages } from '../../src/shared/cardPackages'
 import { sanitizePackOpenings } from '../../src/shared/packOpenings'
 import { sanitizeTierLists } from '../../src/shared/tierLists'
 import { sanitizeCollectionBatches } from '../../src/shared/collectionBatches'
@@ -72,6 +73,7 @@ export function sanitize(raw: unknown): AppSettings {
   }
   if (source.packOpenings !== undefined) settings.packOpenings = sanitizePackOpenings(source.packOpenings)
   if (source.tierLists !== undefined) settings.tierLists = sanitizeTierLists(source.tierLists, GAME_IDS)
+  if (source.cardPackages !== undefined) settings.cardPackages = sanitizePackages(source.cardPackages, GAME_IDS)
   if (source.collectionBatches !== undefined) settings.collectionBatches = sanitizeCollectionBatches(source.collectionBatches, GAME_IDS)
   if (source.collectionDetails !== undefined) settings.collectionDetails = sanitizeCollectionDetails(source.collectionDetails)
   if (source.itemsSynced === true) settings.itemsSynced = true

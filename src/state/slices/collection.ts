@@ -30,6 +30,18 @@ export function createCollectionSlice(ctx: StoreContext) {
       set((s) => ({ settings: { ...s.settings, tierLists } }))
       persistSettings({ tierLists })
     },
+    saveCardPackage: (pkg) => {
+      const saved = { ...pkg, updatedAt: new Date().toISOString() }
+      const current = get().settings.cardPackages ?? []
+      const cardPackages = current.some((p) => p.id === saved.id) ? current.map((p) => (p.id === saved.id ? saved : p)) : [saved, ...current]
+      set((s) => ({ settings: { ...s.settings, cardPackages } }))
+      persistSettings({ cardPackages })
+    },
+    deleteCardPackage: (id) => {
+      const cardPackages = (get().settings.cardPackages ?? []).filter((p) => p.id !== id)
+      set((s) => ({ settings: { ...s.settings, cardPackages } }))
+      persistSettings({ cardPackages })
+    },
     deleteTierList: (id) => {
       const tierLists = (get().settings.tierLists ?? []).filter((l) => l.id !== id)
       set((s) => ({ settings: { ...s.settings, tierLists } }))

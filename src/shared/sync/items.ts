@@ -4,6 +4,8 @@ import { sanitizePackOpenings, type PackOpening } from '../packOpenings'
 import { sanitizePriceAlerts, type PriceAlerts } from '../priceAlerts'
 import { MAX_POINTS, type ValueHistory, type ValuePoint } from '../valueHistory'
 import { sanitizeDetailList, type CollectionDetails } from '../copyDetails'
+import { sanitizePackage, type CardPackage } from '../cardPackages'
+import { GAME_LIST } from '../games/registry'
 
 /**
  * Pack openings, price alerts, the collection-value graph and copy details (finish and condition,
@@ -13,7 +15,7 @@ import { sanitizeDetailList, type CollectionDetails } from '../copyDetails'
  * the items that changed go up; a pull rebuilds the three fields from the rows (settingsFromItems).
  */
 
-export type ItemKind = 'pack_opening' | 'price_alert' | 'value_point' | 'copy_detail'
+export type ItemKind = 'pack_opening' | 'price_alert' | 'value_point' | 'copy_detail' | 'card_package'
 
 export interface ItemRow {
   kind: ItemKind
@@ -21,7 +23,7 @@ export interface ItemRow {
   data: unknown
 }
 
-type SyncedSettings = Pick<AppSettings, 'packOpenings' | 'priceAlerts' | 'valueHistory' | 'collectionDetails'>
+type SyncedSettings = Pick<AppSettings, 'packOpenings' | 'priceAlerts' | 'valueHistory' | 'collectionDetails' | 'cardPackages'>
 
 /** The synced fields as rows. */
 export function itemRows(settings: SyncedSettings): ItemRow[] {
@@ -32,6 +34,7 @@ export function itemRows(settings: SyncedSettings): ItemRow[] {
     for (const point of points ?? []) rows.push({ kind: 'value_point', key: `${gameId}:${point.d}`, data: { v: point.v } })
   }
   for (const [cardId, details] of Object.entries(settings.collectionDetails ?? {})) rows.push({ kind: 'copy_detail', key: cardId, data: details })
+  for (const pkg of settings.cardPackages ?? []) rows.push({ kind: 'card_package', key: pkg.id, data: pkg })
   return rows
 }
 
@@ -52,14 +55,14 @@ export function itemOps(before: SyncedSettings, after: SyncedSettings): SyncOp[]
 
 /** Whether a settings patch touches a synced field (only then is a save diffed). */
 export function touchesItems(patch: AppSettings): boolean {
-  return 'packOpenings' in patch || 'priceAlerts' in patch || 'valueHistory' in patch || 'collectionDetails' in patch
+  return 'packOpenings' in patch || 'priceAlerts' in patch || 'valueHistory' in patch || 'collectionDetails' in patch || 'cardPackages' in patch
 }
 
-type PulledSettings = Required<Omit<SyncedSettings, 'collectionDetails'>> & Pick<SyncedSettings, 'collectionDetails'>
+type PulledSettings = Required<Omit<SyncedSettings, 'collectionDetails' | 'cardPackages'>> & Pick<SyncedSettings, 'collectionDetails' | 'cardPackages'>
 
 /**
  * The synced fields rebuilt from rows, dropping any that don't parse. Openings newest first, points in date order.
- * Copy details came later and need a newer server schema: while the server has none at all, the ones kept
+ * Copy details and card packages came later and need a newer server schema: while the server has none at all, the ones kept
  * here (`local`) stay, so a server that can't store them yet never wipes them.
  */
 export function settingsFromItems(rows: readonly ItemRow[], local?: SyncedSettings): PulledSettings {
@@ -68,11 +71,18 @@ export function settingsFromItems(rows: readonly ItemRow[], local?: SyncedSettin
   const history: ValueHistory = {}
   const details: CollectionDetails = {}
   let anyDetails = false
+  const packages: CardPackage[] = []
+  let anyPackages = false
+  const gameIds = GAME_LIST.map((g) => g.id)
   for (const row of rows) {
     if (row.kind === 'copy_detail') {
       anyDetails = true
       const list = sanitizeDetailList(row.data)
       if (list.length) details[row.key] = list
+    } else if (row.kind === 'card_package') {
+      anyPackages = true
+      const pkg = sanitizePackage(row.data, gameIds)
+      if (pkg) packages.push(pkg)
     } else if (row.kind === 'pack_opening') openings.push(row.data)
     else if (row.kind === 'price_alert') alerts[row.key] = row.data
     else if (row.kind === 'value_point') {
@@ -90,7 +100,9 @@ export function settingsFromItems(rows: readonly ItemRow[], local?: SyncedSettin
   const packOpenings: PackOpening[] = sanitizePackOpenings(openings).sort((a, b) => b.date.localeCompare(a.date))
   const priceAlerts: PriceAlerts = sanitizePriceAlerts(alerts)
   const collectionDetails = anyDetails ? details : local?.collectionDetails
-  return { packOpenings, priceAlerts, valueHistory: history, ...(collectionDetails ? { collectionDetails } : {}) }
+  // Packages came later still (server update 4): kept as they are until the server has any.
+  const cardPackages = anyPackages ? packages.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)) : local?.cardPackages
+  return { packOpenings, priceAlerts, valueHistory: history, ...(collectionDetails ? { collectionDetails } : {}), ...(cardPackages ? { cardPackages } : {}) }
 }
 
 /**

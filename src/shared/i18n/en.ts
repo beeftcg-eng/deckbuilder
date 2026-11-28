@@ -391,6 +391,28 @@ export const en = {
     noPrices: 'No prices yet — “Update card data” in the sidebar loads them.',
   },
 
+  cardPackages: {
+    title: 'Card packages',
+    button: '📦 Packages',
+    buttonTitle: 'Save a group of cards (a removal suite, a staple core) and add it to any deck in one go',
+    intro: 'A package is a group of cards you put in many decks. Save it once, then add it to any deck of this game. Cards the deck already has enough of are left alone.',
+    yours: (game: string) => `Your ${game} packages`,
+    none: 'No packages yet. Tick some cards below to save the first one.',
+    add: (n: number) => `Add ${n} ${plural(n, 'card', 'cards')}`,
+    inDeck: 'Already in the deck',
+    deleteLabel: (name: string) => `Delete package ${name}`,
+    saveHeading: 'Save cards from this deck as a package',
+    emptyDeck: 'This deck has no cards yet.',
+    namePlaceholder: 'Package name, e.g. Removal',
+    nameLabel: 'Package name',
+    save: (n: number) => (n === 0 ? 'Save package' : `Save ${n} ${plural(n, 'card', 'cards')} as a package`),
+    untitled: 'Package',
+    saved: (name: string) => `📦 Saved “${name}”.`,
+    added: (n: number, name: string) => `Added ${n} ${plural(n, 'card', 'cards')} from “${name}”. Undo takes them back out.`,
+    alreadyHas: (name: string) => `The deck already has everything in “${name}”.`,
+    undoAdd: (name: string) => `Add package ${name}`,
+  },
+
   moveCards: {
     title: (name: string) => `Move ${name}`,
     thisBinder: 'this binder',

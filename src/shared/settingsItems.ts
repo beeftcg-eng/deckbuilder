@@ -7,7 +7,7 @@ import type { AppSettings } from './types'
  * desktop in items.json next to settings.json, in the phone app under their own IndexedDB key. The
  * app still sees one AppSettings; only storage is split.
  */
-export const ITEM_FIELDS = ['packOpenings', 'priceAlerts', 'valueHistory', 'collectionBatches', 'collectionDetails', 'itemsSynced', 'tierLists'] as const satisfies readonly (keyof AppSettings)[]
+export const ITEM_FIELDS = ['packOpenings', 'priceAlerts', 'valueHistory', 'collectionBatches', 'collectionDetails', 'itemsSynced', 'tierLists', 'cardPackages'] as const satisfies readonly (keyof AppSettings)[]
 
 export type ItemField = (typeof ITEM_FIELDS)[number]
 

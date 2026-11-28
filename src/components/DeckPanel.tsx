@@ -31,6 +31,7 @@ const SampleHandModal = lazyModal(() => import('./SampleHandModal'), 'SampleHand
 const BanListEditor = lazyModal(() => import('./BanListEditor'), 'BanListEditor')
 const BanListViewModal = lazyModal(() => import('./BanListViewModal'), 'BanListViewModal')
 const MoveCardsModal = lazyModal(() => import('./MoveCardsModal'), 'MoveCardsModal')
+const CardPackagesModal = lazyModal(() => import('./CardPackagesModal'), 'CardPackagesModal')
 // Riftbound's community-list code loads only for a Riftbound deck.
 const CommunityStartHint = lazyModal(() => import('./CommunityStartHint'), 'CommunityStartHint')
 const DeckSuggestions = lazyModal(() => import('./DeckSuggestions'), 'DeckSuggestions')
@@ -84,6 +85,7 @@ function DeckEditor({ deck }: { deck: Deck }) {
   const [showSampleHand, setShowSampleHand] = useState(false)
   const [showProxies, setShowProxies] = useState(false)
   const [showBuyList, setShowBuyList] = useState(false)
+  const [showPackages, setShowPackages] = useState(false)
   const [showBanList, setShowBanList] = useState(false)
   const [viewingBanList, setViewingBanList] = useState(false)
   // The command palette (CommandPalette.tsx) opens these; the rest open the deck's view.
@@ -222,6 +224,9 @@ function DeckEditor({ deck }: { deck: Deck }) {
           </button>
           <button className="btn" onClick={handleMarkOwned} disabled={markingOwned} title={t.deckEditor.markOwnedTitle}>
             {markingOwned ? t.deckEditor.marking : t.deckEditor.markOwned}
+          </button>
+          <button className="btn" onClick={() => setShowPackages(true)} title={t.cardPackages.buttonTitle}>
+            {t.cardPackages.button}
           </button>
           <button className="btn" onClick={() => setShowProxies(true)} title={t.proxies.buttonTitle}>
             {t.proxies.button}
@@ -410,6 +415,7 @@ function DeckEditor({ deck }: { deck: Deck }) {
           onClose={() => setMovingOut(null)}
         />
       )}
+      {showPackages && <CardPackagesModal deck={deck} cardsById={cardsById} onClose={() => setShowPackages(false)} />}
       {showBuyList && <BuyListModal deck={deck} cardsById={cardsById} editable={!deck.locked} onClose={() => setShowBuyList(false)} />}
       {showProxies && <ProxyPrintModal deck={deck} cardsById={cardsById} onClose={() => setShowProxies(false)} />}
       {showSampleHand && <SampleHandModal deck={deck} cardsById={cardsById} handSize={adapter.openingHandSize} onClose={() => setShowSampleHand(false)} />}

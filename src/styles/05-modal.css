@@ -205,3 +205,82 @@
 .export-as-hint {
   font-size: 12px;
 }
+
+/* Card packages (CardPackagesModal). */
+.card-packages-modal {
+  width: 560px;
+  gap: 10px;
+}
+
+.card-packages-intro,
+.card-packages-message {
+  margin: 0;
+  font-size: 12px;
+}
+
+.card-packages-heading {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.card-packages-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card-packages-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-packages-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-packages-cards {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-packages-pick {
+  max-height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+}
+
+.card-packages-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.card-packages-pick-row .text-dim {
+  margin-left: auto;
+  font-size: 11px;
+}
+
+.card-packages-save {
+  display: flex;
+  gap: 8px;
+}
+
+.card-packages-save input {
+  flex: 1;
+  min-width: 0;
+}

@@ -379,6 +379,28 @@ export const pt: Messages = {
     noPrices: 'Ainda não há preços — “Atualizar dados de cartas” na barra lateral os carrega.',
   },
 
+  cardPackages: {
+    title: 'Pacotes de cartas',
+    button: '📦 Pacotes',
+    buttonTitle: 'Salve um grupo de cartas (seu kit de remoção, um núcleo básico) e adicione a qualquer deck de uma vez',
+    intro: 'Um pacote é um grupo de cartas que você coloca em vários decks. Salve uma vez e adicione a qualquer deck deste jogo. Cartas que o deck já tem o suficiente não mudam.',
+    yours: (game) => `Seus pacotes de ${game}`,
+    none: 'Ainda não há pacotes. Marque algumas cartas abaixo para salvar o primeiro.',
+    add: (n) => `Adicionar ${n} ${plural(n, 'carta', 'cartas')}`,
+    inDeck: 'Já está no deck',
+    deleteLabel: (name) => `Apagar o pacote ${name}`,
+    saveHeading: 'Salvar cartas deste deck como pacote',
+    emptyDeck: 'Este deck ainda não tem cartas.',
+    namePlaceholder: 'Nome do pacote, ex.: Remoção',
+    nameLabel: 'Nome do pacote',
+    save: (n) => (n === 0 ? 'Salvar pacote' : `Salvar ${n} ${plural(n, 'carta', 'cartas')} como pacote`),
+    untitled: 'Pacote',
+    saved: (name) => `📦 “${name}” salvo.`,
+    added: (n, name) => `${n} ${plural(n, 'carta adicionada', 'cartas adicionadas')} de “${name}”. Desfazer as tira de novo.`,
+    alreadyHas: (name) => `O deck já tem tudo de “${name}”.`,
+    undoAdd: (name) => `Adicionar o pacote ${name}`,
+  },
+
   moveCards: {
     title: (name) => `Mover ${name}`,
     thisBinder: 'este fichário',
