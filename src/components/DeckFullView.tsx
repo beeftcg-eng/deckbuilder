@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useCommand } from '../lib/commands'
-import { isCommunityGame } from '../shared/communityGames'
 import { useAppStore } from '../state/useAppStore'
 import { getAdapter } from '../shared/games/registry'
 import { rulesForFormat } from '../shared/games/rules'
@@ -12,11 +11,9 @@ import { tagsOf } from '../shared/deckTags'
 import type { Card, Deck, Format } from '../shared/types'
 import { CardDetailModal } from './CardDetailModal'
 import { DeckLockButton } from './DeckLockButton'
-import { PairingsRecordStrip } from './PairingsRecordStrip'
-import { DeckNotes } from './DeckNotes'
 import { DeckPrimer } from './DeckPrimer'
+import { DeckExtras } from './DeckExtras'
 import { LikeButton } from './LikeButton'
-import { MatchupPlans } from './MatchupPlans'
 import { RotationBadge } from './RotationBadge'
 import { FolderPicker } from './FolderPicker'
 import { PairingsSyncReminder } from './PairingsSyncReminder'
@@ -28,7 +25,6 @@ const ExportModal = lazyModal(() => import('./ExportModal'), 'ExportModal')
 const ShareDeckModal = lazyModal(() => import('./ShareDeckModal'), 'ShareDeckModal')
 const CompareDecksModal = lazyModal(() => import('./CompareDecksModal'), 'CompareDecksModal')
 // Riftbound's community-list code loads only for a Riftbound deck.
-const DeckMetaCompare = lazyModal(() => import('./DeckMetaCompare'), 'DeckMetaCompare')
 const DeckHistoryModal = lazyModal(() => import('./DeckHistoryModal'), 'DeckHistoryModal')
 const ProxyPrintModal = lazyModal(() => import('./ProxyPrintModal'), 'ProxyPrintModal')
 const BuyListModal = lazyModal(() => import('./BuyListModal'), 'BuyListModal')
@@ -348,12 +344,8 @@ export function DeckFullView({ deck, format, cardsById, onEdit, shared }: Props)
         </div>
       </div>
 
-      {!readOnly && <PairingsRecordStrip deck={deck} />}
       {!readOnly && <PairingsSyncReminder deck={deck} inset />}
-      <DeckPrimer deck={deck} readOnly={readOnly} />
-      {!readOnly && <DeckNotes deck={deck} />}
-      {!readOnly && <MatchupPlans deck={deck} cardsById={cardsById} />}
-      {!readOnly && isCommunityGame(deck.gameId) && <DeckMetaCompare deck={deck} />}
+      {readOnly ? <DeckPrimer deck={deck} readOnly /> : <DeckExtras deck={deck} cardsById={cardsById} />}
 
       <div className="fv-body">
         {sections.length === 0 ? (

@@ -4,10 +4,11 @@ import type { Deck } from '../shared/types'
 import { t } from '../shared/i18n'
 
 /** A deck's own notes, under its header in the deck view: read, or edited in place. */
-export function DeckNotes({ deck }: { deck: Deck }) {
+export function DeckNotes({ deck, inTab = false }: { deck: Deck; inTab?: boolean }) {
   const setDeckNotes = useAppStore((s) => s.setDeckNotes)
   const [draft, setDraft] = useState<string | null>(null)
-  const [open, setOpen] = useState(Boolean(deck.notes))
+  const [openState, setOpen] = useState(Boolean(deck.notes))
+  const open = inTab || openState
   const notes = deck.notes ?? ''
 
   async function save() {
@@ -20,9 +21,13 @@ export function DeckNotes({ deck }: { deck: Deck }) {
   return (
     <section className="deck-notes">
       <div className="deck-notes-head">
-        <button className="deck-notes-toggle" aria-expanded={open || draft != null} onClick={() => setOpen(!open)}>
-          {t.deckNotes.title} <span className="text-dim">{open || draft != null ? '▾' : '▸'}</span>
-        </button>
+        {inTab ? (
+          <span />
+        ) : (
+          <button className="deck-notes-toggle" aria-expanded={open || draft != null} onClick={() => setOpen(!open)}>
+            {t.deckNotes.title} <span className="text-dim">{open || draft != null ? '▾' : '▸'}</span>
+          </button>
+        )}
         {draft == null && (
           <button className="btn" onClick={() => setDraft(notes)}>
             {notes ? t.deckNotes.edit : t.deckNotes.add}

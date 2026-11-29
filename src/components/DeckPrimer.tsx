@@ -10,12 +10,13 @@ import { t } from '../shared/i18n'
  * Markdown and shown on its share link and public page, unlike the private Notes. The owner writes it
  * with a preview; on someone else's deck it's only shown, and only when there is one.
  */
-export function DeckPrimer({ deck, readOnly = false }: { deck: Deck; readOnly?: boolean }) {
+export function DeckPrimer({ deck, readOnly = false, inTab = false }: { deck: Deck; readOnly?: boolean; inTab?: boolean }) {
   const setDeckPrimer = useAppStore((s) => s.setDeckPrimer)
   const primer = deck.primer ?? ''
   const [draft, setDraft] = useState<string | null>(null)
   const [preview, setPreview] = useState(false)
-  const [open, setOpen] = useState(readOnly && Boolean(primer))
+  const [openState, setOpen] = useState(readOnly && Boolean(primer))
+  const open = inTab || openState
 
   if (readOnly && !primer) return null
   const editing = draft != null
@@ -31,9 +32,13 @@ export function DeckPrimer({ deck, readOnly = false }: { deck: Deck; readOnly?: 
   return (
     <section className="deck-notes deck-primer">
       <div className="deck-notes-head">
-        <button className="deck-notes-toggle" aria-expanded={open || editing} onClick={() => setOpen(!open)}>
-          {t.primer.title} <span className="text-dim">{open || editing ? '▾' : '▸'}</span>
-        </button>
+        {inTab ? (
+          <span />
+        ) : (
+          <button className="deck-notes-toggle" aria-expanded={open || editing} onClick={() => setOpen(!open)}>
+            {t.primer.title} <span className="text-dim">{open || editing ? '▾' : '▸'}</span>
+          </button>
+        )}
         {!readOnly && !editing && (
           <button className="btn" onClick={() => setDraft(primer)}>
             {primer ? t.deckNotes.edit : t.primer.write}

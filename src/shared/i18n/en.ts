@@ -126,6 +126,12 @@ export const en = {
     contents: 'Contents',
   },
 
+  /** The deck view's row of tabs (DeckExtras.tsx). */
+  deckExtras: {
+    results: '🏆 Results',
+    label: 'Deck extras',
+  },
+
   deckNotes: {
     title: '📝 Notes',
     empty: 'No notes yet: your sideboard plan, mulligans, how the matchups go…',

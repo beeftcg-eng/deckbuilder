@@ -17,11 +17,12 @@ const total = (entries: readonly DeckCardEntry[]) => entries.reduce((n, e) => n 
  * the deck (synced like notes, and like notes never on a share link: the app reads share links field
  * by field, and Pawmodoro's deckbuilder_shared_deck strips it). Works on locked decks.
  */
-export function MatchupPlans({ deck, cardsById }: { deck: Deck; cardsById: Map<string, Card> }) {
+export function MatchupPlans({ deck, cardsById, inTab = false }: { deck: Deck; cardsById: Map<string, Card>; inTab?: boolean }) {
   const setMatchupPlans = useAppStore((s) => s.setMatchupPlans)
   const results = useAppStore((s) => s.pairingsRecords?.[deck.id])
   const plans = deck.matchupPlans ?? []
-  const [open, setOpen] = useState(plans.length > 0)
+  const [openState, setOpen] = useState(plans.length > 0)
+  const open = inTab || openState
   const [editing, setEditing] = useState<MatchupPlan | null>(null)
   const rules = rulesForFormat(getAdapter(deck.gameId), deck.formatId)
   const hasSideboard = rules.zones.some((z) => z.id === 'sideboard')
@@ -42,9 +43,13 @@ export function MatchupPlans({ deck, cardsById }: { deck: Deck; cardsById: Map<s
   return (
     <section className="deck-notes matchup-plans">
       <div className="deck-notes-head">
-        <button className="deck-notes-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {t.matchupPlans.title} <span className="text-dim">{open ? '▾' : '▸'}</span>
-        </button>
+        {inTab ? (
+          <span />
+        ) : (
+          <button className="deck-notes-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {t.matchupPlans.title} <span className="text-dim">{open ? '▾' : '▸'}</span>
+          </button>
+        )}
         {open && !editing && (
           <button className="btn" onClick={() => setEditing({ id: crypto.randomUUID(), opponent: '', in: [], out: [] })}>
             {t.matchupPlans.add}

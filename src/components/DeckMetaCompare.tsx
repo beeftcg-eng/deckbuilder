@@ -16,8 +16,9 @@ const MIN_LISTS = 5
  * Closed until opened, so the lists are only read when wanted. Also where to opt in to hearing about
  * new lists of that kind.
  */
-export function DeckMetaCompare({ deck }: { deck: Deck }) {
-  const [open, setOpen] = useState(false)
+export function DeckMetaCompare({ deck, inTab = false }: { deck: Deck; inTab?: boolean }) {
+  const [openState, setOpen] = useState(false)
+  const open = inTab || openState
   const { supported, gameId, game, cardsById, lists, archetype: legendCode, decks, identityCard } = useDeckLists(deck, open)
   const alerted = useAppStore((s) => (legendCode ? (s.settings.listAlerts?.legends ?? []).includes(legendCode) : false))
   const setLegendAlert = useAppStore((s) => s.setLegendAlert)
@@ -32,9 +33,13 @@ export function DeckMetaCompare({ deck }: { deck: Deck }) {
   return (
     <section className="deck-notes deck-meta">
       <div className="deck-notes-head">
-        <button className="deck-notes-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {comparison ? t.communityLists.vsMetaTitle(comparison.total) : t.communityLists.vsMetaHeading} <span className="text-dim">{open ? '▾' : '▸'}</span>
-        </button>
+        {inTab ? (
+          <span className="text-dim">{comparison ? t.communityLists.vsMetaTitle(comparison.total) : ''}</span>
+        ) : (
+          <button className="deck-notes-toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {comparison ? t.communityLists.vsMetaTitle(comparison.total) : t.communityLists.vsMetaHeading} <span className="text-dim">{open ? '▾' : '▸'}</span>
+          </button>
+        )}
         {open && legendCode && (
           <button className={`btn community-alert ${alerted ? 'on' : ''}`} aria-pressed={alerted} title={t.communityLists.alertTitle(gameId)} onClick={() => setLegendAlert(legendCode, !alerted)}>
             {alerted ? t.communityLists.alertOn : t.communityLists.alertOff}

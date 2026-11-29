@@ -119,6 +119,11 @@ export const es: Messages = {
     contents: 'Contenido',
   },
 
+  deckExtras: {
+    results: '🏆 Resultados',
+    label: 'Extras del mazo',
+  },
+
   deckNotes: {
     title: '📝 Notas',
     empty: 'Todavía no hay notas: tu plan de side, qué mulliganear, cómo van los enfrentamientos…',

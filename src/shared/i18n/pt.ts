@@ -119,6 +119,11 @@ export const pt: Messages = {
     contents: 'Conteúdo',
   },
 
+  deckExtras: {
+    results: '🏆 Resultados',
+    label: 'Extras do deck',
+  },
+
   deckNotes: {
     title: '📝 Notas',
     empty: 'Ainda sem notas: seu plano de side, o que mulligar, como vão os confrontos…',

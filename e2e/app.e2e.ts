@@ -71,6 +71,31 @@ test.describe('with a deck open', () => {
     await expect(menu).toBeHidden()
   })
 
+  test('the deck view keeps notes, primer and the rest behind one row of tabs', async ({ app }) => {
+    const tabs = app.locator('.deck-extras')
+    await expect(tabs).toBeVisible()
+    // All closed to start: no panels between the header and the cards.
+    await expect(app.locator('.deck-view .deck-notes')).toHaveCount(0)
+    const notes = tabs.getByRole('button', { name: /Notes/ })
+    await notes.click()
+    await expect(notes).toHaveAttribute('aria-expanded', 'true')
+    await app.getByRole('button', { name: 'Add notes' }).click()
+    await app.locator('.deck-notes-text').fill('Mulligan for Nami')
+    await app.getByRole('button', { name: 'Save' }).click()
+    await expect(app.getByText('Mulligan for Nami')).toBeVisible()
+    await expect(notes.locator('.deck-extras-badge')).toHaveText('•')
+    // One at a time: the primer replaces the notes, and clicking it again closes it.
+    const primer = tabs.getByRole('button', { name: /Primer/ })
+    await primer.click()
+    await expect(app.getByText('Mulligan for Nami')).toBeHidden()
+    await expect(app.getByRole('button', { name: 'Write a primer' })).toBeVisible()
+    await primer.click()
+    await expect(app.locator('.deck-view .deck-notes')).toHaveCount(0)
+    // The row fits a phone's width.
+    const box = (await tabs.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(app.viewportSize()!.width)
+  })
+
   test('Ctrl+K finds the deck and opens its export', async ({ app, isMobile }) => {
     if (isMobile) {
       await openSidebar(app)
