@@ -42,6 +42,15 @@ It's almost entirely the same React app as the desktop build — `src/web/webApi
 
 **Decks, collection and wishlist sync with desktop** — the one thing local-only phone data wouldn't be much good for. Connect the same Pawmodoro account the desktop app already offers (for wishlist push and trading — connecting once covers all three). Sync is local-first and offline-safe: every edit applies immediately and is queued for upload, following the exact same design as Pawmodoro's own desktop↔phone sync (`sync_engine.py`/`storage.py` there) — see `src/shared/sync/engine.ts` here, and `supabase/schema.sql` in the Pawmodoro repo (the `deckbuilder_decks` table and the `deckbuilder_*` RPCs below the trading feature's own tables) for the server side. Card data itself isn't synced — the phone does its own first sync from the same public card APIs the desktop app uses.
 
+### The Android app (APK)
+
+`android/` wraps the phone app in a Trusted Web Activity: the APK has no app code, it opens https://beeftcg-eng.github.io/deckbuilder/ full screen in the phone's own Chrome. So a deploy of the phone app updates it, and a new APK only matters when something in `android/` changes. Share links and Pairings' "Open in Brewhouse" open in it.
+
+- `scripts/build-apk.sh` builds and signs `release/Deckbuilder.apk`; `scripts/publish-release.sh` runs it and attaches the APK to each release. It uses the JDK, Gradle and Android SDK in `~/.local/share/android-toolchain`.
+- **The signing key** is in `~/.config/brewhouse-signing/` (`brewhouse.jks` and `password`), outside this repo. Keep a private backup: Android only installs an update signed with the same key.
+- **No address bar**: Chrome hides it only when `https://beeftcg-eng.github.io/.well-known/assetlinks.json` (in the `beeftcg-eng.github.io` repo) lists that key's fingerprint. The build warns when it doesn't.
+- `scripts/build-android-icons.mjs` redraws the icon and splash from `build/icon.svg`.
+
 ## Architecture notes
 
 - `src/shared/` — game-agnostic types, per-game adapters (`games/*.ts`), the legality checker, export formatting, and `sync/` (the decks/collection/wishlist sync engine — outbox + local rev, see "The phone app" above — used identically by both platforms below).

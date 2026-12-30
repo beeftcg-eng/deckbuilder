@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Publishes the current version to the public downloads repo (beeftcg-eng/deckbuilder-releases):
-# the Windows installer built by GitHub Actions, a Linux AppImage built here, and the two update
+# the Windows installer built by GitHub Actions, a Linux AppImage and the Android APK built here, and the two update
 # manifests (latest.yml / latest-linux.yml) that installed copies read to update themselves. A version like 0.60.0-beta.1 goes out as a pre-release (early access only).
 #
 #   scripts/publish-release.sh [release-notes-file]
@@ -31,6 +31,10 @@ RUN_ID="$(gh run list --workflow build-windows.yml --json databaseId,headSha,con
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/win" "$WORK/linux"
+
+# First, so a missing Android toolchain or signing key stops things early.
+echo "Building the Android app..."
+scripts/build-apk.sh "$WORK/Deckbuilder.apk"
 
 echo "Downloading the Windows build (run $RUN_ID)..."
 gh run download "$RUN_ID" -n Deckbuilder-Setup -D "$WORK/win"
@@ -64,6 +68,6 @@ if [ "$PRE" = 1 ]; then ARGS+=(--prerelease); else ARGS+=(--latest); fi
 if [ -n "$NOTES_FILE" ]; then ARGS+=(--notes-file "$NOTES_FILE"); else ARGS+=(--notes "Deckbuilder $VERSION"); fi
 
 gh release create "$TAG" "${ARGS[@]}" \
-  "$WORK/win/Deckbuilder-Setup.exe" "$WORK/win/Deckbuilder-Setup.exe.blockmap" "$WORK/linux/Deckbuilder.AppImage" "${MANIFESTS[@]}"
+  "$WORK/win/Deckbuilder-Setup.exe" "$WORK/win/Deckbuilder-Setup.exe.blockmap" "$WORK/linux/Deckbuilder.AppImage" "$WORK/Deckbuilder.apk" "${MANIFESTS[@]}"
 
 echo "Done: https://github.com/$REPO/releases/tag/$TAG"

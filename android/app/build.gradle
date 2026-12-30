@@ -1,0 +1,47 @@
+import groovy.json.JsonSlurper
+
+plugins { id 'com.android.application' }
+
+// Same version as the rest of the app: 0.67.1 -> versionCode 6701 (Android only installs over an
+// older copy when this number doesn't go down).
+def appVersion = new JsonSlurper().parse(file('../../package.json')).version as String
+def (major, minor, patch) = appVersion.split('-')[0].tokenize('.')*.toInteger()
+
+android {
+    namespace = 'com.beeftcg.deckbuilder'
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = 'com.beeftcg.deckbuilder'
+        minSdk = 24
+        targetSdk = 37
+        versionCode = major * 10000 + minor * 100 + patch
+        versionName = appVersion
+    }
+
+    // The key lives outside this (public) repo; scripts/build-apk.sh passes it in.
+    signingConfigs {
+        release {
+            def ks = System.getenv('BREWHOUSE_KEYSTORE')
+            if (ks) {
+                storeFile = file(ks)
+                storePassword = System.getenv('BREWHOUSE_KEYSTORE_PASSWORD')
+                keyAlias = 'brewhouse'
+                keyPassword = System.getenv('BREWHOUSE_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig = signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

@@ -29,12 +29,13 @@ Installers live in the public downloads repo, **[beeftcg-eng/deckbuilder-release
   Start-Process $f -Wait
   ```
 - **Linux:** `Deckbuilder.AppImage` from the same release (`chmod +x` it and run).
+- **Android:** `Deckbuilder.apk`, always at <https://github.com/beeftcg-eng/deckbuilder-releases/releases/latest/download/Deckbuilder.apk>. Open it on your phone and allow installing from your browser when Android asks. It needs Chrome (or another browser that supports Trusted Web Activities), and updates itself: it opens the phone app below, so there's no need to install each new APK.
 
 **The app updates itself.** A few seconds after launch (and every 6 hours while it stays open) the installed app checks that repo's latest release; a newer version downloads in the background and a banner offers **Restart & update** (or **Later** — it installs when you next close the app). The sidebar shows the version and a **Check for updates** link. Updates only apply to the installed app: not `npm run dev`, and on Linux only the AppImage. Set `DECKBUILDER_DISABLE_UPDATES=1` to turn it off. Installs of 0.6.0 or older have no updater and need this one manual install.
 
 ## Phone app
 
-**Live right now:** https://beeftcg-eng.github.io/deckbuilder/ — open it in your phone's browser and **Add to Home Screen** (Safari: Share → Add to Home Screen; Chrome/Android: menu → Add to Home Screen / Install app) for a real home-screen icon that opens full-screen, no app store needed. This is a PWA (Progressive Web App), not an `.apk` — the same reasoning as Pawmodoro's own phone app applies: an APK can't install on an iPhone at all (an Apple platform restriction), so the actual cross-platform answer is a PWA, and the same link works the same way on Android and iPhone both.
+**Live right now:** https://beeftcg-eng.github.io/deckbuilder/ — open it in your phone's browser and **Add to Home Screen** (Safari: Share → Add to Home Screen; Chrome/Android: menu → Add to Home Screen / Install app) for a real home-screen icon that opens full-screen, no app store needed. This is a PWA (Progressive Web App), so the same link works on Android and iPhone. On Android there's also an APK (above) that opens this same app; decks saved in Chrome's copy are there too, since both use Chrome's storage.
 
 Decks, collection and wishlist sync between your computer and phone once you log in with the same account on both.
 
