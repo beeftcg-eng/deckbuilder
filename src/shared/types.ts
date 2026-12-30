@@ -379,8 +379,6 @@ export interface AppSettings {
   banListsSeen?: Record<string, import('./banLists').BanSnapshot>
   /** Ticked "Share anonymous usage counts" (shared/usage.ts). Unset or false: nothing is counted or sent. */
   usageStats?: boolean
-  /** Practice games played against the bot, newest first (practice/results.ts). This device only. */
-  practiceResults?: import('./practice/results').PracticeResult[]
   /** Early access: the desktop app takes test versions as well (electron/ipc/updater.ts). */
   earlyAccess?: boolean
 }

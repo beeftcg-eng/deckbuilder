@@ -359,3 +359,13 @@
     -webkit-box-orient: vertical;
   }
 }
+
+/* "The server needs an update" (ServerUpdateNote.tsx): in the Share and Public decks windows. */
+.server-update-note p {
+  margin: 4px 0;
+}
+
+.server-update-note ul {
+  margin: 4px 0;
+  padding-left: 18px;
+}

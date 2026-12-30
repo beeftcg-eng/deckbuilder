@@ -251,8 +251,6 @@ export interface AppState {
   setUsageStats: (on: boolean) => void
   /** Turns early access (test versions) on or off. */
   setEarlyAccess: (on: boolean) => void
-  /** Records how a practice game against the bot ended (practice/results.ts). */
-  addPracticeResult: (result: import('../shared/practice/results').PracticeResult) => void
   /** Shows prices in this currency (converted from US dollars at the day's rate). */
   setCurrency: (code: string) => void
   /** Saves today's collection value for a game whose cards are loaded (valueHistory.ts). */
