@@ -57,16 +57,18 @@ describe('Limitless lists', () => {
   })
 
   it('collects the newest Standard events with enough players, skipping one that fails', async () => {
+    // Only events from the last weeks count, so the date can't be a fixed one.
+    const recent = { ...event, date: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() }
     const calls: string[] = []
     const getJson = async (path: string) => {
       calls.push(path)
       if (path.startsWith('/tournaments?')) {
         return [
           { ...event, id: 'old', date: '2020-01-01T00:00:00.000Z' },
-          { ...event, id: 'small', players: 8 },
-          { ...event, id: 'extra', format: 'EXTRA' },
-          { ...event, id: 'broken' },
-          { ...event, id: 'good', format: null },
+          { ...recent, id: 'small', players: 8 },
+          { ...recent, id: 'extra', format: 'EXTRA' },
+          { ...recent, id: 'broken' },
+          { ...recent, id: 'good', format: null },
         ]
       }
       if (path.includes('broken')) throw new Error('HTTP 500')
