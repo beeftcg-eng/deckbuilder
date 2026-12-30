@@ -53,6 +53,16 @@ export async function refreshAccessToken(config: SyncConfig): Promise<{ accessTo
   return { accessToken: result.access_token, refreshToken: result.refresh_token }
 }
 
+/** When an access token stops working (ms since 1970), or 0 if it can't be read. */
+export function tokenExpiry(accessToken: string): number {
+  try {
+    const payload = JSON.parse(atob(accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: number }
+    return (payload.exp ?? 0) * 1000
+  } catch {
+    return 0
+  }
+}
+
 export async function passwordLogin(url: string, anonKey: string, email: string, password: string): Promise<{ refreshToken: string }> {
   const result = (await request(url, anonKey, '/auth/v1/token?grant_type=password', { email, password })) as { refresh_token: string }
   return { refreshToken: result.refresh_token }

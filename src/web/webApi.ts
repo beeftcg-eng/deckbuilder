@@ -38,11 +38,11 @@ import { resolveDbImgUrl } from '../shared/dbImgUrl'
 import { carryOverPrices } from '../shared/carryOverPrices'
 import { keepExtrasWhenMissing } from '../shared/games/riftboundExtras'
 import { fetchJson, USER_AGENT } from '../shared/games/fetchUtil'
-import { callRpc, passwordLogin, refreshAccessToken, signUp as clientSignUp, type SyncConfig } from '../shared/sync/client'
+import { callRpc, passwordLogin, refreshAccessToken, tokenExpiry, signUp as clientSignUp, type SyncConfig } from '../shared/sync/client'
 import { SyncEngine } from '../shared/sync/engine'
 import { firstMerge, itemOps, settingsFromItems, touchesItems } from '../shared/sync/items'
 import { hasItemFields, joinSettings, splitSettings, touchesItemFields } from '../shared/settingsItems'
-import type { PulledState, SyncOp } from '../shared/sync/ops'
+import { rpcForOp, type PulledState, type SyncOp } from '../shared/sync/ops'
 import { DEFAULT_PAWMODORO_ANON_KEY, DEFAULT_PAWMODORO_URL } from '../shared/pawmodoroDefaults'
 import { PAIRINGS_ANON_KEY, PAIRINGS_URL } from '../shared/pairingsDefaults'
 import { fetchDeckRecords } from '../shared/pairingsRecord'
@@ -50,7 +50,7 @@ import { applyIdRepairs, type RepairableData } from '../shared/cardIdRepair'
 import { idbGet, idbGetAll, idbSet, idbDelete, idbReplaceAll } from './idb'
 import { WebSyncStore } from './webSyncStore'
 import { t } from '../shared/i18n'
-import { fetchSharedDeck } from '../shared/deckShare'
+import { fetchSharedDeck, isNotSyncedError } from '../shared/deckShare'
 import { fetchPublicDecks, type PublicDeckQuery, type PublicDeckSummary } from '../shared/publicDecks'
 import { applyPriceUpdate, fetchPriceUpdate } from '../shared/priceRefresh'
 import { deckUrlTarget } from '../shared/deckUrl'
@@ -456,10 +456,15 @@ function toPublicConfig(config: SyncConfig | null): PawmodoroConfig {
  * from syncStore before its own next call. Not saving it (as these calls used to) left the engine
  * holding a token the server had already replaced, which can end the session.
  */
+let oneOffToken: { accessToken: string; expires: number } | null = null
+
 async function authorized(): Promise<{ config: SyncConfig; accessToken: string }> {
   const config = await syncStore.getConfig()
   if (!config) throw new Error(t.store.notConnectedPawmodoro)
+  // Still good for a minute or more: use it again rather than spend a round trip on a new one.
+  if (oneOffToken && oneOffToken.expires - Date.now() > 60_000) return { config, accessToken: oneOffToken.accessToken }
   const { accessToken, refreshToken } = await refreshAccessToken(config)
+  oneOffToken = { accessToken, expires: tokenExpiry(accessToken) }
   if (refreshToken !== config.refreshToken) await syncStore.setConfig({ ...config, refreshToken })
   return { config: { ...config, refreshToken }, accessToken }
 }
@@ -490,11 +495,13 @@ const pawmodoro = {
       refreshToken = (await passwordLogin(cleanUrl, key, email, password)).refreshToken
     }
     const config: SyncConfig = { url: cleanUrl, anonKey: key, refreshToken, email }
+    oneOffToken = null
     await syncStore.setConfig(config)
     ensureSyncEngine()
     return toPublicConfig(config)
   },
   disconnect: async (): Promise<PawmodoroConfig> => {
+    oneOffToken = null
     await syncStore.clearConfig()
     syncEngine?.stop()
     syncEngine = null
@@ -561,7 +568,18 @@ const pawmodoro = {
   },
   shareDeck: async (deckId: string): Promise<string> => {
     const { config, accessToken } = await authorized()
-    return (await callRpc(config, accessToken, 'deckbuilder_share_deck', { p_deck_id: deckId })) as string
+    const share = async () => (await callRpc(config, accessToken, 'deckbuilder_share_deck', { p_deck_id: deckId })) as string
+    try {
+      return await share()
+    } catch (err) {
+      // Not uploaded yet: right after logging in, it's queued behind the whole collection. Send this one deck
+      // now instead of waiting its turn (the queue sends it again later, which changes nothing).
+      const deck = isNotSyncedError(err) ? await idbGet<Deck>('decks', deckId) : undefined
+      if (!deck) throw err
+      const { name, params } = rpcForOp({ type: 'save_deck', id: deck.id, gameId: deck.gameId, data: deck })
+      await callRpc(config, accessToken, name, params)
+      return share()
+    }
   },
   unshareDeck: async (deckId: string): Promise<void> => {
     const { config, accessToken } = await authorized()
