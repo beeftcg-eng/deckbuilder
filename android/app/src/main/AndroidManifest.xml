@@ -10,6 +10,7 @@
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:manageSpaceActivity="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity"
         android:theme="@style/Launch">
 
         <meta-data
@@ -56,6 +57,14 @@
                     android:pathPrefix="/deckbuilder/"
                     android:scheme="https" />
             </intent-filter>
+        </activity>
+
+        <!-- Opens Chrome's settings for the site, where the app's data really is. The launcher switches this on
+             each time it starts, so the app crashes on launch if it isn't declared. -->
+        <activity android:name="com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity">
+            <meta-data
+                android:name="android.support.customtabs.trusted.MANAGE_SPACE_URL"
+                android:value="https://beeftcg-eng.github.io/deckbuilder/" />
         </activity>
 
         <!-- Shows the site's notifications (price alerts) as this app's own. -->
