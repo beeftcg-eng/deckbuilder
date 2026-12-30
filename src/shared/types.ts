@@ -5,6 +5,7 @@ import type { TierList } from './tierLists'
 import type { CardPackage } from './cardPackages'
 import type { CollectionDetails } from './copyDetails'
 import type { CollectionBatch } from './collectionBatches'
+import type { CollectionGoal } from './goals'
 
 export type GameId = 'pokemon' | 'onepiece' | 'riftbound' | 'mtg' | 'yugioh'
 
@@ -369,6 +370,8 @@ export interface AppSettings {
   cardPackages?: CardPackage[]
   /** Recent many-card collection changes, newest first, kept so each can be undone (collectionBatches.ts). This device only. */
   collectionBatches?: CollectionBatch[]
+  /** Your collection goals, every game's, newest first (goals.ts). This device only, and in backups. */
+  collectionGoals?: CollectionGoal[]
   /** Finish and condition of owned copies that aren't plain Near Mint, by card id (copyDetails.ts). */
   collectionDetails?: CollectionDetails
   /** Set after the first pull that included synced items (sync/items.ts firstMerge), so later pulls replace instead of merge. */

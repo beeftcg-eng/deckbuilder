@@ -1,4 +1,3 @@
-import { missingForDeck } from '../../shared/collection'
 import { changePull } from '../../shared/packOpenings'
 import { cardIdsOfGame, newBatch, removalItems, undoItems, withBatch } from '../../shared/collectionBatches'
 import { fitDetails, normalizeDetails, withDetail, type CollectionDetails } from '../../shared/copyDetails'
@@ -6,10 +5,41 @@ import { ownedIndexOf, wishlistIndexOf, type AppState } from '../storeUtils'
 import type { StoreContext } from '../storeContext'
 import { askToNotify, notify } from '../../lib/notify'
 import { t } from '../../shared/i18n'
+import { checkGoals, setsCompleted } from '../../shared/goals'
+import { sparesOf } from '../../shared/spares'
+import { gameIdOfCardId, missingForDeck } from '../../shared/collection'
+import { formatMoney } from '../../shared/currency'
+import type { Collection, GameId } from '../../shared/types'
 
 /** The collection, wishlist and trade marks, with batches, copy details, pack openings, price alerts and the value graph. */
 export function createCollectionSlice(ctx: StoreContext) {
-  const { set, get, persistSettings, recordValueOf, saveDetails, checkAlerts, currentCatalogById } = ctx
+  const { set, get, flags, persistSettings, recordValueOf, saveDetails, checkAlerts, currentCatalogById } = ctx
+
+  /** A change you made to the collection (not one loaded or synced in): finishing an expansion with it is celebrated. */
+  function applyCollection(collection: Collection) {
+    const before = get().collection
+    set({ collection })
+    const games = new Set(Object.keys(collection).filter((id) => !((before[id] ?? 0) > 0)).map(gameIdOfCardId))
+    for (const gameId of games) {
+      const cards = gameId && get().catalogs[gameId]?.cards
+      if (!cards) continue
+      const done = setsCompleted(cards, before, collection)
+      if (done.length) set((s) => ({ celebrations: [...s.celebrations, ...done.map((d) => ({ kind: 'set' as const, gameId, setName: d.setName, total: d.total }))] }))
+    }
+  }
+
+  /** Says so when adding a copy takes you past what a deck can hold, once per card. Not over the Collection panel, which shows it itself. */
+  function tellIfSpare(cardId: string, before: Collection) {
+    const { collection, forTrade, settings, showCollection } = get()
+    if (showCollection) return
+    const byId = currentCatalogById(gameIdOfCardId(cardId) as GameId)
+    const card = byId.get(cardId)
+    if (!card || sparesOf(card, before, byId)) return
+    const group = sparesOf(card, collection, byId, settings.collectionDetails)
+    if (!group || group.lots.every((l) => forTrade.has(l.card.id))) return
+    set({ notice: t.collection.pastPlayset(group.name, group.limit, group.spare, group.spareValue > 0 ? formatMoney(group.spareValue) : null) })
+  }
+
   return {
 
     wishlist: [],
@@ -22,6 +52,35 @@ export function createCollectionSlice(ctx: StoreContext) {
       const packOpenings = current.some((o) => o.id === opening.id) ? current.map((o) => (o.id === opening.id ? opening : o)) : [opening, ...current]
       set((s) => ({ settings: { ...s.settings, packOpenings } }))
       persistSettings({ packOpenings })
+    },
+    celebrations: [],
+    dismissCelebration: () => set((s) => ({ celebrations: s.celebrations.slice(1) })),
+    saveGoal: (goal) => {
+      const current = get().settings.collectionGoals ?? []
+      const collectionGoals = current.some((g) => g.id === goal.id) ? current.map((g) => (g.id === goal.id ? goal : g)) : [goal, ...current]
+      set((s) => ({ settings: { ...s.settings, collectionGoals } }))
+      persistSettings({ collectionGoals })
+    },
+    deleteGoal: (id) => {
+      const collectionGoals = (get().settings.collectionGoals ?? []).filter((g) => g.id !== id)
+      set((s) => ({ settings: { ...s.settings, collectionGoals } }))
+      persistSettings({ collectionGoals })
+    },
+    checkGoals: () => {
+      // Before the collection is in, every goal would look lost.
+      if (!flags.startupLoaded) return
+      for (const gameId of new Set((get().settings.collectionGoals ?? []).map((g) => g.gameId))) {
+        const cards = get().catalogs[gameId]?.cards
+        if (!cards?.length) continue
+        const { collection, settings } = get()
+        const { reached, next } = checkGoals(settings.collectionGoals ?? [], gameId, cards, collection, settings.collectionDetails, new Date().toISOString())
+        if (!next) continue
+        set((s) => ({
+          settings: { ...s.settings, collectionGoals: next },
+          celebrations: [...s.celebrations, ...reached.map((goal) => ({ kind: 'goal' as const, goal }))],
+        }))
+        persistSettings({ collectionGoals: next })
+      }
     },
     saveTierList: (list) => {
       const saved = { ...list, updatedAt: new Date().toISOString() }
@@ -170,13 +229,14 @@ export function createCollectionSlice(ctx: StoreContext) {
 
     changeOwned: async (cardId, delta) => {
       const collection = await window.api.collection.add([{ cardId, quantity: delta }])
-      set({ collection })
+      const before = get().collection
+      applyCollection(collection)
+      if (delta > 0) tellIfSpare(cardId, before)
     },
 
     addToCollection: async (items) => {
       if (items.length === 0) return 0
-      const collection = await window.api.collection.add(items)
-      set({ collection })
+      applyCollection(await window.api.collection.add(items))
       return items.reduce((sum, item) => sum + item.quantity, 0)
     },
 
@@ -254,7 +314,7 @@ export function createCollectionSlice(ctx: StoreContext) {
       const missing = missingForDeck(deck, currentCatalogById(deck.gameId), ownedIndexOf(collection, catalogs))
       if (missing.length === 0) return 0
       const next = await window.api.collection.add(missing.map(({ card, quantity }) => ({ cardId: card.id, quantity })))
-      set({ collection: next })
+      applyCollection(next)
       return missing.reduce((sum, m) => sum + m.quantity, 0)
     },
 
@@ -263,7 +323,7 @@ export function createCollectionSlice(ctx: StoreContext) {
       if (!entry) return
       // Owned first: if this fails the card is still on the wishlist, never in neither place.
       const collection = await window.api.collection.add([{ cardId: entry.cardId, quantity: entry.quantity }])
-      set({ collection })
+      applyCollection(collection)
       const wishlist = await window.api.wishlist.remove(entryId)
       set({ wishlist })
     },

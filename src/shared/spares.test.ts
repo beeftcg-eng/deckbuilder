@@ -1,8 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { spareCopies } from './spares'
+import { spareCopies, sparesOf } from './spares'
 import { makeCard } from './testFixtures'
 
 describe('spareCopies', () => {
+  it('names the copies to trade away and what each should fetch, keeping the best ones', () => {
+    const cheap = makeCard('mtg', { name: 'Lightning Bolt', setId: 'm10', price: 1, foilPrice: 8 })
+    const dear = makeCard('mtg', { name: 'Lightning Bolt', setId: 'lea', price: 400 })
+    const [bolt] = spareCopies([
+      { card: dear, copies: 1 },
+      { card: cheap, copies: 5, details: [{ finish: 'foil', condition: 'NM', quantity: 4 }] },
+    ])
+    // One plain copy and one foil go; three foils and the $400 one stay.
+    expect(bolt.lots).toEqual([
+      { card: cheap, copies: 1, price: 8 },
+      { card: cheap, copies: 1, price: 1 },
+    ])
+    expect(bolt.spareValue).toBe(9)
+    expect(sparesOf(dear, { [cheap.id]: 5, [dear.id]: 1 }, new Map([cheap, dear].map((c) => [c.id, c])))?.spare).toBe(2)
+    expect(sparesOf(dear, { [dear.id]: 4 }, new Map([[dear.id, dear]]))).toBeNull()
+  })
+
   it("counts a Riftbound card's printings together against its limit of 3", () => {
     const regular = makeCard('riftbound', { name: 'Ahri - Alluring', price: 1 })
     const altArt = makeCard('riftbound', { name: 'Ahri - Alluring (Alternate Art)', price: 10 })

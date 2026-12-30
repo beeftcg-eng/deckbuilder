@@ -155,23 +155,244 @@
 }
 
 .col-set-info {
-  flex: 1 1 170px;
+  /* The bars get the whole row; the buttons go under them. */
+  flex: 1 1 100%;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.col-progress {
-  height: 6px;
-  border-radius: 3px;
+.col-set-toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* An expansion's cards, listed under its row. */
+.col-set-cards {
+  flex: 1 0 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0 4px;
+}
+
+.col-set-cards .col-row {
+  flex-wrap: nowrap;
+  background: var(--bg-elevated-2);
+}
+
+.col-row-missing .deck-entry-thumb {
+  opacity: 0.4;
+}
+
+.col-playset-done {
+  color: var(--accent);
+}
+
+.progress-line {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.progress-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.progress-bar {
+  height: 12px;
+  border-radius: 6px;
   background: var(--bg-elevated-2);
   overflow: hidden;
 }
 
-.col-progress-fill {
+.progress-bar.slim {
+  height: 6px;
+}
+
+.progress-fill {
   height: 100%;
+  border-radius: inherit;
   background: var(--accent);
+  transition: width 0.3s ease;
+}
+
+.progress-fill.done {
+  background: var(--success);
+}
+
+/* Copies beyond a playset: the suggestion above the list, and on a card. */
+.col-extra-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.col-extra-hint > span {
+  flex: 1 1 100%;
+}
+
+.col-extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 8px;
+  font-size: 12px;
+}
+
+.col-extra-count {
+  color: var(--success);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.col-lots {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Collection goals (GoalsTab.tsx). */
+.goal-list,
+.goal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.goal-card {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+}
+
+.goal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.goal-title {
+  flex: 1 1 160px;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.goal-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+
+.goal-form label:not(.goal-all) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.goal-form select,
+.goal-form input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+}
+
+.goal-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.goal-wide {
+  grid-column: 1 / -1;
+}
+
+.goal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* A finished expansion or goal (CelebrationModal.tsx). */
+/* Over the scanner too: it's often the last card scanned that does it. */
+.modal-overlay.celebration-overlay {
+  z-index: 160;
+}
+
+.celebration-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 380px;
+  padding: 28px 24px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.celebration-modal h2 {
+  margin: 8px 0;
+}
+
+.celebration-trophy {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.confetti {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: -14px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  animation: confetti-fall 2.6s ease-in infinite;
+}
+
+@keyframes confetti-fall {
+  to {
+    transform: translateY(max(460px, 100vh)) rotate(540deg);
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti {
+    display: none;
+  }
+
+  .progress-fill {
+    transition: none;
+  }
 }
 
 .stage-toggle {

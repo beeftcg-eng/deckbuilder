@@ -41,6 +41,11 @@ useAppStore.subscribe((state, previous) => {
   window.api.settings.set({ collectionDetails: pruned }).catch((err) => console.error("Couldn't save copy details:", err))
 })
 
+// Collection goals (goals.ts) are looked at whenever what they count changes: your cards, or their data and prices.
+useAppStore.subscribe((state, previous) => {
+  if (state.collection !== previous.collection || state.catalogs !== previous.catalogs) state.checkGoals()
+})
+
 export function useCardsById(gameId: GameId): Map<string, Card> {
   const catalog = useAppStore((s) => s.catalogs[gameId])
   return catalog?.byId ?? EMPTY_MAP

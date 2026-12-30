@@ -335,6 +335,11 @@
     overflow: hidden;
   }
 
+  /* The collection's tabs stay above its list (the order above is for the deck view). */
+  .fv-modes.col-tabs {
+    order: 0;
+  }
+
   .fv-modes .btn {
     min-height: 36px;
     padding: 4px 10px;

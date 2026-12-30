@@ -1,6 +1,7 @@
-import type { Card, DeckRules } from './types'
+import type { Card, Collection, DeckRules } from './types'
 import { getAdapter } from './games/registry'
 import { normalizeName, poolKey } from './collection'
+import { copyBreakdown, copyPrice, type CollectionDetails, type CopyDetail } from './copyDetails'
 
 /**
  * Spare copies: the ones you own beyond what a deck can hold, which are free to trade or sell. Every
@@ -11,6 +12,15 @@ import { normalizeName, poolKey } from './collection'
 export interface SparePrinting {
   card: Card
   copies: number
+  /** Finish and condition of the copies that aren't plain Near Mint. */
+  details?: readonly CopyDetail[]
+}
+
+/** Spare copies of one printing, and what each should fetch: its market price, or null without one. */
+export interface SpareLot {
+  card: Card
+  copies: number
+  price: number | null
 }
 
 export interface SpareGroup {
@@ -24,6 +34,14 @@ export interface SpareGroup {
   spare: number
   /** What the spare copies are worth, counting the cheapest ones as the spares (you keep the best). */
   spareValue: number
+  /** Which copies those are, best first: the ones to put up for trade. */
+  lots: SpareLot[]
+}
+
+/** How many copies of a card a deck can hold (a playset), or null when there's no limit: basic lands and Energy, runes, DON!!. */
+export function playsetSize(card: Card): number | null {
+  const limit = zoneLimit(card, getAdapter(card.gameId).deckRules)
+  return limit == null || !Number.isFinite(limit) ? null : limit
 }
 
 // Where a card goes in a deck: the first zone that takes it, skipping ones only filled deliberately.
@@ -39,7 +57,8 @@ function copyName(card: Card): string {
   return getAdapter(card.gameId).copyName?.(card) ?? card.name
 }
 
-function sameCardKey(card: Card): string {
+/** The same for every printing that counts towards one copy limit. */
+export function sameCardKey(card: Card): string {
   return getAdapter(card.gameId).copyName ? `${card.gameId}:${normalizeName(copyName(card))}` : poolKey(card)
 }
 
@@ -47,8 +66,8 @@ export function spareCopies(owned: readonly SparePrinting[]): SpareGroup[] {
   const groups = new Map<string, { printings: SparePrinting[]; limit: number }>()
   for (const entry of owned) {
     if (entry.copies <= 0) continue
-    const limit = zoneLimit(entry.card, getAdapter(entry.card.gameId).deckRules)
-    if (limit == null || !Number.isFinite(limit)) continue
+    const limit = playsetSize(entry.card)
+    if (limit == null) continue
     const key = sameCardKey(entry.card)
     const group = groups.get(key)
     if (group) {
@@ -64,7 +83,19 @@ export function spareCopies(owned: readonly SparePrinting[]): SpareGroup[] {
     const ownedCopies = printings.reduce((n, p) => n + p.copies, 0)
     const spare = ownedCopies - limit
     if (spare <= 0) continue
-    const prices = printings.flatMap((p) => Array<number>(p.copies).fill(p.card.price ?? 0)).sort((a, b) => a - b)
+    const priced = printings
+      .flatMap((p) => copyBreakdown(p.copies, p.details).map((d) => ({ card: p.card, copies: d.quantity, price: copyPrice(p.card, d.finish) ?? null })))
+      .sort((a, b) => (a.price ?? 0) - (b.price ?? 0))
+    const lots: SpareLot[] = []
+    let left = spare
+    for (const lot of priced) {
+      if (left <= 0) break
+      const copies = Math.min(left, lot.copies)
+      const same = lots.find((l) => l.card.id === lot.card.id && l.price === lot.price)
+      if (same) same.copies += copies
+      else lots.push({ ...lot, copies })
+      left -= copies
+    }
     const first = printings[0].card
     spares.push({
       key,
@@ -73,8 +104,20 @@ export function spareCopies(owned: readonly SparePrinting[]): SpareGroup[] {
       owned: ownedCopies,
       limit,
       spare,
-      spareValue: prices.slice(0, spare).reduce((sum, p) => sum + p, 0),
+      spareValue: lots.reduce((sum, l) => sum + (l.price ?? 0) * l.copies, 0),
+      lots: lots.reverse(),
     })
   }
   return spares.sort((a, b) => b.spareValue - a.spareValue || b.spare - a.spare || a.name.localeCompare(b.name))
+}
+
+/** The spare copies of one card, every owned printing of it counted, or null when a deck still has room for them all. */
+export function sparesOf(card: Card, collection: Collection, byId: ReadonlyMap<string, Card>, details?: CollectionDetails): SpareGroup | null {
+  const key = sameCardKey(card)
+  const printings: SparePrinting[] = []
+  for (const [cardId, copies] of Object.entries(collection)) {
+    const owned = byId.get(cardId)
+    if (owned && sameCardKey(owned) === key) printings.push({ card: owned, copies, details: details?.[cardId] })
+  }
+  return spareCopies(printings)[0] ?? null
 }

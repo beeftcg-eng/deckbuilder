@@ -14,12 +14,18 @@ import { collectionCsv } from '../shared/collectionImport'
 import { PackOpeningsTab } from './PackOpeningsTab'
 import { copyBreakdown, ownedValue, type CopyDetail } from '../shared/copyDetails'
 import { lazyModal } from './lazyModal'
-import { spareCopies } from '../shared/spares'
+import { sameCardKey, spareCopies } from '../shared/spares'
+import { percentOf } from '../shared/goals'
+import { ProgressBar } from './ProgressBar'
+import { SpareLots } from './SpareLots'
+import { GoalsTab } from './GoalsTab'
+import { ownedByKey, playsetIndexOf, setPlaysets } from '../shared/playsets'
+import { SetCardList } from './SetCardList'
 
 const CollectionImportModal = lazyModal(() => import('./CollectionImportModal'), 'CollectionImportModal')
 const CopyDetailsModal = lazyModal(() => import('./CopyDetailsModal'), 'CopyDetailsModal')
 
-type Tab = 'cards' | 'sets' | 'packs'
+type Tab = 'cards' | 'sets' | 'goals' | 'packs'
 type Sort = 'name' | 'set' | 'copies' | 'value'
 
 const PAGE_SIZE = 150
@@ -80,6 +86,8 @@ export function CollectionPanel() {
   const [editingDetails, setEditingDetails] = useState<Card | null>(null)
   // My cards → Spares: only the cards you own more copies of than a deck can hold.
   const [showSpares, setShowSpares] = useState(false)
+  // Sets: the expansion whose cards are listed under its row.
+  const [openSet, setOpenSet] = useState<string | null>(null)
   // Select mode (My cards): the cards ticked for deleting together. Belongs to the game it was started in.
   const [selection, setSelection] = useState<{ gameId: GameId; ids: Set<string> } | null>(null)
   const selecting = selection?.gameId === currentGameId
@@ -123,15 +131,20 @@ export function CollectionPanel() {
     return [...matching].sort(compare[sort])
   }, [owned, needle, sort])
 
-  const spares = useMemo(() => (showSpares ? spareCopies(owned.entries) : []), [showSpares, owned])
+  const spares = useMemo(() => spareCopies(owned.entries), [owned])
+  const sparesByKey = useMemo(() => new Map(spares.map((g) => [g.key, g])), [spares])
+  // Extra copies nobody has been offered yet: the suggestion above the list.
+  const unoffered = spares.filter((g) => g.lots.some((l) => !forTrade.has(l.card.id)))
+  const unofferedCopies = unoffered.reduce((n, g) => n + g.spare, 0)
+  const unofferedWorth = unoffered.reduce((n, g) => n + g.spareValue, 0)
   const visibleSpares = needle ? spares.filter((g) => g.name.toLowerCase().includes(needle)) : spares
   const spareCount = visibleSpares.reduce((n, g) => n + g.spare, 0)
   const spareWorth = visibleSpares.reduce((n, g) => n + g.spareValue, 0)
-  const unmarkedSpares = visibleSpares.flatMap((g) => g.printings.map((p) => p.card.id)).filter((id) => !forTrade.has(id))
+  const unmarkedSpares = visibleSpares.flatMap((g) => g.lots.map((l) => l.card.id)).filter((id) => !forTrade.has(id))
 
-  async function handleMarkAll() {
-    const groups = visibleSpares.filter((g) => g.printings.some((p) => !forTrade.has(p.card.id))).length
-    await markForTrade(unmarkedSpares)
+  async function handleMarkAll(from = visibleSpares) {
+    const groups = from.filter((g) => g.lots.some((l) => !forTrade.has(l.card.id))).length
+    await markForTrade(from.flatMap((g) => g.lots.map((l) => l.card.id)))
     flash(t.collection.markedAll(groups))
   }
 
@@ -141,6 +154,9 @@ export function CollectionPanel() {
     return map
   }, [cards])
   const sets = useMemo(() => summarizeSets(cards, collection), [cards, collection])
+  // Only worked out on the Sets tab: Magic has a hundred thousand printings.
+  const playsetIndex = useMemo(() => playsetIndexOf(tab === 'sets' ? cards : []), [tab, cards])
+  const playsetOwned = useMemo(() => ownedByKey(playsetIndex, collection), [playsetIndex, collection])
   const wishlistedIds = useMemo(() => new Set(wishlist.map((e) => e.cardId)), [wishlist])
   const visibleSets = needle ? sets.filter((s) => s.setName.toLowerCase().includes(needle) || s.setCode.toLowerCase().includes(needle)) : sets
 
@@ -250,6 +266,9 @@ export function CollectionPanel() {
         <button className={tab === 'sets' ? 'btn btn-primary' : 'btn'} aria-pressed={tab === 'sets'} onClick={() => setTab('sets')}>
           {t.collection.sets}
         </button>
+        <button className={tab === 'goals' ? 'btn btn-primary' : 'btn'} aria-pressed={tab === 'goals'} onClick={() => setTab('goals')}>
+          {t.goals.tab}
+        </button>
         {adapter.hasPrices && (
           <button className={tab === 'packs' ? 'btn btn-primary' : 'btn'} aria-pressed={tab === 'packs'} onClick={() => setTab('packs')}>
             {t.packs.tab}
@@ -261,6 +280,8 @@ export function CollectionPanel() {
         <div className="text-dim">{t.collection.noData(adapter.shortName)}</div>
       ) : tab === 'packs' ? (
         <PackOpeningsTab gameId={currentGameId} cards={cards} byId={catalog.byId} />
+      ) : tab === 'goals' ? (
+        <GoalsTab key={currentGameId} gameId={currentGameId} cards={cards} sets={sets} />
       ) : (
         <>
           <div className="col-controls">
@@ -309,6 +330,18 @@ export function CollectionPanel() {
           </div>
 
           {message && <div className="text-dim">{message}</div>}
+
+          {unoffered.length > 0 && !showSpares && !selecting && (
+            <div className="col-extra-hint">
+              <span>{t.collection.extraHint(unofferedCopies, unoffered.length, adapter.hasPrices && unofferedWorth > 0 ? formatPrice(unofferedWorth) : null)}</span>
+              <button className="btn" onClick={() => { setTab('cards'); setQuery(''); setShowSpares(true) }}>
+                {t.collection.extraSee}
+              </button>
+              <button className="btn btn-primary" title={tradeProfile?.public ? t.collection.forTradeTitle : t.collection.forTradeOffTitle} onClick={() => void handleMarkAll(unoffered)}>
+                {t.collection.extraAdd}
+              </button>
+            </div>
+          )}
 
           {tab === 'cards' && selected && (
             <div className="col-select-bar">
@@ -369,7 +402,7 @@ export function CollectionPanel() {
               )}
               <div className="col-list">
                 {visibleSpares.slice(0, shown).map((group) => {
-                  const marked = group.printings.every((p) => forTrade.has(p.card.id))
+                  const marked = group.lots.every((l) => forTrade.has(l.card.id))
                   const first = group.printings[0].card
                   return (
                     <div key={group.key} className="col-row">
@@ -380,8 +413,8 @@ export function CollectionPanel() {
                       <span className="text-dim col-meta" title={group.printings.map((p) => `${p.copies}× ${p.card.setCode} ${p.card.number} ${p.card.name}`).join('\n')}>
                         {t.collection.spareLine(group.owned, group.limit, group.spare)}
                       </span>
-                      {adapter.hasPrices && group.spareValue > 0 && <span className="text-dim col-price">{formatPrice(group.spareValue)}</span>}
-                      <button className={marked ? 'btn btn-primary' : 'btn'} disabled={marked} onClick={() => void markForTrade(group.printings.map((p) => p.card.id))}>
+                      {adapter.hasPrices && <SpareLots group={group} />}
+                      <button className={marked ? 'btn btn-primary' : 'btn'} disabled={marked} onClick={() => void markForTrade(group.lots.map((l) => l.card.id))}>
                         {marked ? t.collection.markedForTrade : t.collection.markForTrade}
                       </button>
                     </div>
@@ -455,20 +488,31 @@ export function CollectionPanel() {
                   const inSet = cardsBySet.get(set.setId) ?? []
                   const toAdd = topUpItems(inSet, collection, copiesEach).length
                   const toWishlist = unownedUnwishlisted(inSet, collection, wishlistedIds).length
-                  const percent = set.total > 0 ? Math.round((set.owned / set.total) * 100) : 0
+                  const playsets = setPlaysets(playsetIndex, playsetOwned, set.setId)
+                  const setKey = `${currentGameId}|${set.setId}`
+                  const open = openSet === setKey
                   return (
                     <div key={set.setId} className="col-row col-set-row">
                       <div className="col-set-info">
-                        <div className="col-name">
-                          {set.setName} <span className="text-dim">({set.setCode})</span>
-                        </div>
-                        <div className="col-progress" title={t.collection.setProgress(set.owned, set.total)}>
-                          <div className="col-progress-fill" style={{ width: `${percent}%` }} />
-                        </div>
+                        <button className="col-set-toggle col-name" aria-expanded={open} title={t.collection.showSetCards} onClick={() => setOpenSet(open ? null : setKey)}>
+                          {open ? '▾' : '▸'} {set.setName} <span className="text-dim">({set.setCode})</span>
+                        </button>
+                        <ProgressBar
+                          have={set.owned}
+                          target={set.total}
+                          label={t.collection.collectedBar(set.owned, set.total, percentOf(set.owned, set.total))}
+                          left={set.owned < set.total ? t.collection.toGo(set.total - set.owned) : t.collection.complete}
+                        />
+                        {playsets.total > 0 && (
+                          <ProgressBar
+                            slim
+                            have={playsets.complete}
+                            target={playsets.total}
+                            label={t.collection.playsetsBar(playsets.complete, playsets.total, percentOf(playsets.complete, playsets.total))}
+                            left={playsets.copiesNeeded > 0 ? t.collection.copiesToGo(playsets.copiesNeeded) : t.collection.complete}
+                          />
+                        )}
                       </div>
-                      <span className="text-dim col-meta">
-                        {set.owned}/{set.total} · {percent}%
-                      </span>
                       <button
                         className="btn"
                         disabled={toAdd === 0}
@@ -480,6 +524,7 @@ export function CollectionPanel() {
                       <button className="btn" disabled={toWishlist === 0} onClick={() => handleWishlistSet(set.setId, set.setName)} title={t.collection.wishlistSetTitle}>
                         {t.collection.wishlistSet(toWishlist)}
                       </button>
+                      {open && <SetCardList cards={inSet} spareOf={(card) => sparesByKey.get(sameCardKey(card))} forTrade={forTrade} onTrade={(ids) => void markForTrade(ids)} collection={collection} index={playsetIndex} owned={playsetOwned} onChange={(id, delta) => void changeOwned(id, delta)} onOpen={setDetail} />}
                     </div>
                   )
                 })}

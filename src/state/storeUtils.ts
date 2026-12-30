@@ -26,6 +26,7 @@ import { buildPoolIndex, gameIdOfCardId } from '../shared/collection'
 import type { ParsedDeck } from '../shared/importDeck'
 import type { PackOpening } from '../shared/packOpenings'
 import type { TierList } from '../shared/tierLists'
+import type { CollectionGoal } from '../shared/goals'
 import type { CardPackage } from '../shared/cardPackages'
 import type { BatchItem, BatchSource } from '../shared/collectionBatches'
 import type { CopyDetail } from '../shared/copyDetails'
@@ -101,6 +102,9 @@ export function ownedIndexOf(collection: Collection, catalogs: Catalogs): Map<st
 export function wishlistIndexOf(wishlist: WishlistEntry[], catalogs: Catalogs): Map<string, number> {
   return buildPoolIndex(wishlist, lookupIn(catalogs))
 }
+
+/** Something worth a party (CelebrationModal.tsx): an expansion finished, or a goal reached. */
+export type Celebration = { kind: 'set'; gameId: GameId; setName: string; total: number } | { kind: 'goal'; goal: CollectionGoal }
 
 export interface AppState {
   currentGameId: GameId
@@ -233,6 +237,14 @@ export interface AppState {
   /** Adds or replaces a tier list (tierLists.ts), stamping its updatedAt. */
   saveTierList: (list: TierList) => void
   deleteTierList: (id: string) => void
+  /** Adds or replaces a collection goal (goals.ts). */
+  saveGoal: (goal: CollectionGoal) => void
+  deleteGoal: (id: string) => void
+  /** Marks the goals of games whose cards are loaded that have been reached, and celebrates them. */
+  checkGoals: () => void
+  /** Waiting to be celebrated, oldest first. */
+  celebrations: Celebration[]
+  dismissCelebration: () => void
   /** Adds or replaces a card package (cardPackages.ts), stamping its updatedAt. */
   saveCardPackage: (pkg: CardPackage) => void
   deleteCardPackage: (id: string) => void

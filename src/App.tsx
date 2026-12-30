@@ -19,6 +19,7 @@ import { currentDeckFor } from './shared/decks'
 import { UpdateBanner } from './components/UpdateBanner'
 import { WelcomeTour } from './components/WelcomeTour'
 import { AnnouncementModal } from './components/AnnouncementModal'
+import { CelebrationModal } from './components/CelebrationModal'
 import { BanListUpdateModal } from './components/BanListUpdateModal'
 import { MobileNav, type MobileView } from './components/MobileNav'
 import { SharedDeckView } from './components/SharedDeckView'
@@ -194,6 +195,7 @@ export default function App() {
       {showTour && <WelcomeTour />}
       <AnnouncementModal />
       <BanListUpdateModal />
+      <CelebrationModal />
       {showPalette && <CommandPalette onClose={() => useAppStore.getState().setShowPalette(false)} />}
       <ErrorBoundary area="shared deck">
         <SharedDeckView />

@@ -101,6 +101,54 @@ describe('Collection panel', () => {
     expect(useAppStore.getState().settings.collectionDetails).toEqual({})
   })
 
+  it('shows what a set still needs, card by card, and follows the stepper', async () => {
+    const shock = makeCard('mtg', { name: 'Shock' })
+    const cards = [bolt, negate, shock]
+    useAppStore.setState({ catalogs: { mtg: { cards, byId: new Map(cards.map((c) => [c.id, c])) } } })
+    render(<CollectionPanel />)
+    fireEvent.click(screen.getByText(t.collection.sets))
+
+    expect(screen.getByText(t.collection.collectedBar(2, 3, 66))).toBeTruthy()
+    expect(screen.getByText(t.collection.copiesToGo(8))).toBeTruthy()
+    fireEvent.click(screen.getByTitle(t.collection.showSetCards))
+    expect(within(row('Lightning Bolt')).getByText(t.collection.cardPlayset(3, 4, 1))).toBeTruthy()
+
+    fireEvent.click(screen.getByLabelText(t.collection.addCopy('Lightning Bolt')))
+    expect(await within(row('Lightning Bolt')).findByText(t.collection.cardPlayset(4, 4, 0))).toBeTruthy()
+    expect(screen.getByText(t.collection.copiesToGo(7))).toBeTruthy()
+
+    fireEvent.click(screen.getByText(t.collection.showMissing(1)))
+    expect(screen.getByText('Shock')).toBeTruthy()
+    expect(screen.queryByText('Lightning Bolt')).toBeNull()
+  })
+
+  it('celebrates finishing an expansion once, and says when a copy is one too many', async () => {
+    const shock = makeCard('mtg', { name: 'Shock' })
+    const cards = [bolt, negate, shock]
+    useAppStore.setState({ catalogs: { mtg: { cards, byId: new Map(cards.map((c) => [c.id, c])) } }, celebrations: [], notice: null })
+    const { changeOwned } = useAppStore.getState()
+    await changeOwned(shock.id, 1)
+    expect(useAppStore.getState().celebrations).toMatchObject([{ kind: 'set', total: 3 }])
+    await changeOwned(bolt.id, 1)
+    expect(useAppStore.getState().notice).toBeNull()
+    await changeOwned(bolt.id, 1)
+    expect(useAppStore.getState().celebrations).toHaveLength(1)
+    expect(useAppStore.getState().notice).toBe(t.collection.pastPlayset('Lightning Bolt', 4, 1, '$2.00'))
+    useAppStore.setState({ notice: null })
+    await changeOwned(bolt.id, 1) // already told
+    expect(useAppStore.getState().notice).toBeNull()
+  })
+
+  it('suggests trading extra copies, offering only the ones going spare', async () => {
+    collection = { [bolt.id]: 6, [negate.id]: 1 }
+    useAppStore.setState({ collection })
+    render(<CollectionPanel />)
+    expect(screen.getByText(t.collection.extraHint(2, 1, '$4.00'))).toBeTruthy()
+    fireEvent.click(screen.getByText(t.collection.extraAdd))
+    await waitFor(() => expect(useAppStore.getState().forTrade).toEqual(new Set([bolt.id])))
+    expect(screen.queryByText(t.collection.extraHint(2, 1, '$4.00'))).toBeNull()
+  })
+
   it('lists copies beyond a playset as spares, and marks them for trade', async () => {
     const boltReprint = makeCard('mtg', { name: 'Lightning Bolt', price: 1 })
     useAppStore.setState({
@@ -113,7 +161,7 @@ describe('Collection panel', () => {
     expect(screen.getByText(t.collection.spareLine(6, 4, 2))).toBeTruthy()
     expect(screen.queryByText('Negate')).toBeNull()
     fireEvent.click(screen.getByText(t.collection.markAllForTrade(1)))
-    await waitFor(() => expect(useAppStore.getState().forTrade).toEqual(new Set([bolt.id, boltReprint.id])))
+    await waitFor(() => expect(useAppStore.getState().forTrade).toEqual(new Set([boltReprint.id])))
     expect(await screen.findByText(t.collection.markedForTrade)).toBeTruthy()
   })
 })

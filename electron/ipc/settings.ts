@@ -13,6 +13,7 @@ import { sanitizeListAlerts, sanitizeListWatches } from '../../src/shared/commun
 import { sanitizePackages } from '../../src/shared/cardPackages'
 import { sanitizePackOpenings } from '../../src/shared/packOpenings'
 import { sanitizeTierLists } from '../../src/shared/tierLists'
+import { sanitizeGoals } from '../../src/shared/goals'
 import { sanitizeCollectionBatches } from '../../src/shared/collectionBatches'
 import { sanitizeCollectionDetails } from '../../src/shared/copyDetails'
 import { sanitizeBanListsSeen } from '../../src/shared/banLists'
@@ -74,6 +75,7 @@ export function sanitize(raw: unknown): AppSettings {
   if (source.tierLists !== undefined) settings.tierLists = sanitizeTierLists(source.tierLists, GAME_IDS)
   if (source.cardPackages !== undefined) settings.cardPackages = sanitizePackages(source.cardPackages, GAME_IDS)
   if (source.collectionBatches !== undefined) settings.collectionBatches = sanitizeCollectionBatches(source.collectionBatches, GAME_IDS)
+  if (source.collectionGoals !== undefined) settings.collectionGoals = sanitizeGoals(source.collectionGoals, GAME_IDS)
   if (source.collectionDetails !== undefined) settings.collectionDetails = sanitizeCollectionDetails(source.collectionDetails)
   if (source.itemsSynced === true) settings.itemsSynced = true
   if (typeof source.usageStats === 'boolean') settings.usageStats = source.usageStats
