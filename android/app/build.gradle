@@ -10,6 +10,10 @@ def (major, minor, patch) = appVersion.split('-')[0].tokenize('.')*.toInteger()
 android {
     namespace = 'com.beeftcg.deckbuilder'
     compileSdk = 37
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
 
     defaultConfig {
         applicationId = 'com.beeftcg.deckbuilder'

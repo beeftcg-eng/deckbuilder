@@ -40,6 +40,13 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: { cacheName: 'scanner-engine', expiration: { maxEntries: 8 }, rangeRequests: true },
           },
+          // Riftbound's card backup: riftbound sync falls back to it when riftcodex can't be reached, so with
+          // a kept copy (src/web/pwaUpdate.ts fetches it once) the first sync works with no internet too.
+          {
+            urlPattern: /\/card-data\/[^/]+\.json$/,
+            handler: 'NetworkFirst',
+            options: { cacheName: 'card-data', networkTimeoutSeconds: 15 },
+          },
         ],
         navigateFallbackDenylist: [/^\/deckbuilder\/manifest\.json$/],
       },

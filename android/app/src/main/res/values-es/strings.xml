@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="first_run_title">Conéctate a internet una vez</string>
+    <string name="first_run_body">La primera vez que se abre, la app se descarga. Después también se abre sin señal. Empezará sola en cuanto tengas conexión.</string>
+    <string name="first_run_try">Reintentar</string>
+</resources>

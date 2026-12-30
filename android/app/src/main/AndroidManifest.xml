@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The phone app (https://beeftcg-eng.github.io/deckbuilder/) as an Android app: a Trusted Web Activity,
-     so it runs in the phone's own Chrome, full screen. There's no app code here. The address bar stays
+     so it runs in the phone's own Chrome, full screen. The only app code is the first-start screen. The address bar stays
      hidden because https://beeftcg-eng.github.io/.well-known/assetlinks.json names this app's signing key. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- To know, on the first start, whether there is a connection (FirstRunLauncherActivity). -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:allowBackup="false"
@@ -18,7 +20,7 @@
             android:resource="@string/asset_statements" />
 
         <activity
-            android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:name=".FirstRunLauncherActivity"
             android:exported="true">
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"

@@ -46,11 +46,12 @@ It's almost entirely the same React app as the desktop build — `src/web/webApi
 
 ### The Android app (APK)
 
-`android/` wraps the phone app in a Trusted Web Activity: the APK has no app code, it opens https://beeftcg-eng.github.io/deckbuilder/ full screen in the phone's own Chrome. So a deploy of the phone app updates it, and a new APK only matters when something in `android/` changes. Share links and Pairings' "Open in Brewhouse" open in it.
+`android/` wraps the phone app in a Trusted Web Activity: apart from the first-start screen the APK has no app code, it opens https://beeftcg-eng.github.io/deckbuilder/ full screen in the phone's own Chrome. So a deploy of the phone app updates it, and a new APK only matters when something in `android/` changes. Share links and Pairings' "Open in Brewhouse" open in it.
 
 - `scripts/build-apk.sh` builds and signs `release/Deckbuilder.apk`; `scripts/publish-release.sh` runs it and attaches the APK to each release. It uses the JDK, Gradle and Android SDK in `~/.local/share/android-toolchain`.
 - **The signing key** is in `~/.config/brewhouse-signing/` (`brewhouse.jks` and `password`), outside this repo. Keep a private backup: Android only installs an update signed with the same key.
 - **No address bar**: Chrome hides it only when `https://beeftcg-eng.github.io/.well-known/assetlinks.json` (in the `beeftcg-eng.github.io` repo) lists that key's fingerprint. The build warns when it doesn't.
+- **Offline**: Chrome keeps the app after the first start with internet; before that `FirstRunLauncherActivity` says so and opens it once connected. `src/web/pwaUpdate.ts` also keeps Riftbound's card backup, so its first card sync works offline.
 - `scripts/build-android-icons.mjs` redraws the icon and splash from `build/icon.svg`.
 
 ## Architecture notes

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="first_run_title">Conecte-se à internet uma vez</string>
+    <string name="first_run_body">Na primeira vez que abre, o app se baixa. Depois ele também abre sem sinal. Ele vai começar sozinho assim que houver conexão.</string>
+    <string name="first_run_try">Tentar de novo</string>
+</resources>
