@@ -1,3 +1,6 @@
+import { runCommand } from '../lib/commands'
+import { usePhone } from '../lib/usePhone'
+import { MoreMenu } from './MoreMenu'
 import { DeckLockButton } from './DeckLockButton'
 import { useEffect, useMemo, useState } from 'react'
 import { ownedIndexOf, useAppStore, useOrderedGames } from '../state/useAppStore'
@@ -67,6 +70,7 @@ function DeckCard({ deck, cardsById, value }: { deck: Deck; cardsById: Map<strin
   const deleteDeck = useAppStore((s) => s.deleteDeck)
   const formats = useAppStore((s) => s.formats[deck.gameId])
   const adapter = getAdapter(deck.gameId)
+  const phone = usePhone()
 
   const format = useMemo(() => {
     const all = formats ?? adapter.defaultFormats
@@ -131,31 +135,46 @@ function DeckCard({ deck, cardsById, value }: { deck: Deck; cardsById: Map<strin
           <span className="text-dim">{updatedLabel(deck.updatedAt)}</span>
         </div>
       </div>
-      <div className="md-card-actions">
-        <button
-          className="deck-row-delete"
-          title={t.sidebar.duplicateDeck}
-          onClick={(e) => {
-            e.stopPropagation()
-            duplicateDeck(deck.id)
-          }}
-        >
-          ⧉
-        </button>
-        <FolderPicker deck={deck} compact />
-        <DeckLockButton deck={deck} compact />
-        <button
-          className="deck-row-delete"
-          disabled={deck.locked}
-          title={deck.locked ? t.sidebar.unlockToDelete : t.sidebar.deleteDeck}
-          onClick={(e) => {
-            e.stopPropagation()
-            if (confirm(t.sidebar.deleteConfirm(deck.name))) deleteDeck(deck.id)
-          }}
-        >
-          ×
-        </button>
-      </div>
+      {phone ? (
+        <span className="md-card-menu" onClick={(e) => e.stopPropagation()}>
+          <MoreMenu label={`${t.mobile.options}: ${deck.name}`} iconOnly>
+            <button className="btn" onClick={() => duplicateDeck(deck.id)}>
+              ⧉ {t.deckEditor.duplicate}
+            </button>
+            <FolderPicker deck={deck} />
+            <DeckLockButton deck={deck} />
+            <button className="btn btn-danger" disabled={deck.locked} onClick={() => confirm(t.sidebar.deleteConfirm(deck.name)) && deleteDeck(deck.id)}>
+              × {t.mobile.deleteDeck}
+            </button>
+          </MoreMenu>
+        </span>
+      ) : (
+        <div className="md-card-actions">
+          <button
+            className="deck-row-delete"
+            title={t.sidebar.duplicateDeck}
+            onClick={(e) => {
+              e.stopPropagation()
+              duplicateDeck(deck.id)
+            }}
+          >
+            ⧉
+          </button>
+          <FolderPicker deck={deck} compact />
+          <DeckLockButton deck={deck} compact />
+          <button
+            className="deck-row-delete"
+            disabled={deck.locked}
+            title={deck.locked ? t.sidebar.unlockToDelete : t.sidebar.deleteDeck}
+            onClick={(e) => {
+              e.stopPropagation()
+              if (confirm(t.sidebar.deleteConfirm(deck.name))) deleteDeck(deck.id)
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
     </div>
   )
 }
@@ -210,6 +229,15 @@ export function MyDecksPanel() {
           {t.myDecks.deckCount(decks.length)}
           {gamesWithDecks.length > 1 ? t.myDecks.acrossGames(gamesWithDecks.length) : ''}
         </span>
+      </div>
+
+      <div className="mobile-only md-new">
+        <button className="btn btn-primary" onClick={() => void useAppStore.getState().createDeck(currentGameId)}>
+          {t.mobile.newDeck}
+        </button>
+        <button className="btn" title={t.sidebar.importTitle} onClick={() => runCommand('import')}>
+          {t.sidebar.import}
+        </button>
       </div>
 
       {decks.length === 0 ? (

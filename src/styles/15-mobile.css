@@ -12,9 +12,6 @@
   display: none;
 }
 
-.mobile-sidebar-backdrop {
-  display: none;
-}
 
 @media (max-width: 860px) {
   /* index.css pins html/body/#root to a fixed 100% height with body { overflow: hidden } - the
@@ -156,91 +153,146 @@
     text-align: center;
   }
 
-  .mobile-sidebar-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: #00000099;
-    z-index: 40;
-  }
-
-  /* Animates `left`, not `transform` - a transform on this element would make it the containing
-     block for any `position: fixed` descendant (e.g. a modal opened from inside Sidebar.tsx,
-     like Import or Patch notes), which would then size/position itself against this 320px drawer
-     instead of the real viewport. `left` has no such side effect. */
+  /* The More tab's page (Sidebar.tsx): fills the space between the two bars, so the tabs stay in
+     reach. Shown and hidden with `left`, not `transform` - a transform on this element would make it
+     the containing block for any `position: fixed` descendant. */
   .sidebar-wrap {
     display: block;
     position: fixed;
-    top: 0;
-    bottom: 0;
+    top: var(--mobile-top);
+    bottom: var(--mobile-bottom);
     left: -100vw;
-    z-index: 50;
-    width: 85vw;
-    max-width: 320px;
-    transition: left 0.25s ease;
+    z-index: 34;
+    width: 100%;
+    visibility: hidden;
   }
 
   .sidebar-wrap.mobile-open {
     left: 0;
+    visibility: visible;
   }
 
+  /* Everything you can do, as two columns of big buttons, then the settings folded into one row.
+     What has its own place elsewhere on the phone is left out: the deck list, My Decks and Wishlist
+     (tabs), and the game picker and Undo (top bar). */
   .sidebar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 10px;
     width: 100%;
     height: 100%;
-    padding-top: calc(16px + env(safe-area-inset-top));
-    padding-bottom: calc(16px + env(safe-area-inset-bottom));
-    gap: 12px;
+    padding: 14px 12px 20px;
+    border-right: none;
+    background: var(--bg);
+    overscroll-behavior: contain;
   }
 
-  /* In the drawer, what you reach for most (game, your decks) comes first and the settings last,
-     instead of theme and language at the top and the deck list several screens down. Wishlist
-     and My Decks are tabs in the bottom bar, so their duplicate drawer buttons go. */
-  .sidebar > .sidebar-title { order: 0; }
-  .sidebar > .game-tabs { order: 1; }
-  .sidebar > .game-manage-toggle { order: 2; }
-  .sidebar > .game-manage { order: 3; }
-  .sidebar > .deck-list-header { order: 4; }
-  .sidebar > .undo-btn { order: 5; }
-  .sidebar > .deck-list-tools { order: 6; }
-  .sidebar > .deck-list { order: 7; }
-  .sidebar > .wishlist-nav-btn { order: 8; }
-  .sidebar > .sync-box { order: 9; }
-  .sidebar > .theme-row { order: 10; }
-  .sidebar > .backup-box { order: 11; }
-  .sidebar > .version-box { order: 12; }
+  .sidebar > * {
+    grid-column: 1 / -1;
+    order: 30;
+    min-width: 0;
+  }
+
+  .sidebar > .sidebar-title,
+  .sidebar > .game-tabs,
+  .sidebar > .deck-list-tools,
+  .sidebar > .deck-list,
+  .sidebar > .undo-btn,
+  .sidebar .deck-list-header > span {
+    display: none;
+  }
+
+  /* The deck buttons (Import, Lists...) join the same grid. */
+  .sidebar > .deck-list-header,
+  .sidebar .deck-list-header-actions {
+    display: contents;
+  }
+
+  .sidebar > .wishlist-nav-btn[data-nav],
+  .sidebar .deck-list-header-actions .btn {
+    grid-column: auto;
+    order: 12;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 54px;
+    padding: 8px 14px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .sidebar > .wishlist-nav-btn[data-nav='account'] { order: 1; grid-column: 1 / -1; overflow-wrap: anywhere; }
+  .sidebar > .wishlist-nav-btn[data-nav='scanner'] { order: 2; }
+  .sidebar > .wishlist-nav-btn[data-nav='collection'] { order: 3; }
+  .sidebar .deck-list-header-actions .btn { order: 4; }
+  .sidebar > .wishlist-nav-btn[data-nav='trade'] { order: 5; }
+  .sidebar > .wishlist-nav-btn[data-nav='binders'] { order: 6; }
+  .sidebar > .wishlist-nav-btn[data-nav='palette'] { order: 7; }
+  .sidebar > .wishlist-nav-btn[data-nav='pairings'] { order: 8; }
+  .sidebar > .wishlist-nav-btn[data-nav='shareApp'] { order: 9; }
+
   .sidebar > .wishlist-nav-btn[data-nav='wishlist'],
   .sidebar > .wishlist-nav-btn[data-nav='myDecks'] {
     display: none;
   }
 
-  /* Five games side by side as chips instead of a tall stacked list. */
-  .sidebar > .game-tabs {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .sidebar > .game-tabs .game-tab {
-    flex: 0 0 auto;
-    width: auto;
+  .sidebar > .mobile-settings-toggle {
+    order: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 54px;
+    margin-top: 6px;
     padding: 8px 14px;
-    border-radius: 999px;
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
   }
 
-  .sidebar .wishlist-nav-btn,
-  .sidebar .deck-row {
-    min-height: 44px;
-  }
+  .sidebar > .theme-row { order: 21; }
+  .sidebar > .game-manage-toggle { order: 22; justify-self: start; min-height: 40px; }
+  .sidebar > .game-manage { order: 23; }
+  .sidebar > .sync-box { order: 24; }
+  .sidebar > .backup-box { order: 25; }
 
-  .sidebar .deck-list {
-    flex: none;
-    min-height: 0;
-    overflow: visible;
-  }
-
-  /* Undo lives in the top bar on the phone. */
-  .sidebar > .undo-btn {
+  .sidebar:not(.settings-open) > .theme-row,
+  .sidebar:not(.settings-open) > .game-manage-toggle,
+  .sidebar:not(.settings-open) > .game-manage,
+  .sidebar:not(.settings-open) > .sync-box,
+  .sidebar:not(.settings-open) > .backup-box {
     display: none;
+  }
+
+  /* Menus of extra buttons slide up from the bottom, as wide as the screen and easy to reach. */
+  .more-menu-list,
+  .more-menu-list.align-left {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    max-height: 75vh;
+    overflow-y: auto;
+    gap: 6px;
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
+  }
+
+  .more-menu-list .btn,
+  .more-menu-list select {
+    width: 100%;
+    max-width: none;
+    min-height: 46px;
+    font-size: 15px;
   }
 
   /* Deck view (DeckFullView): the header's button row wraps instead of pushing Edit deck off the
@@ -252,7 +304,6 @@
 
   .fv-actions,
   .fv-modes {
-    flex-wrap: wrap;
     width: 100%;
   }
 
@@ -261,9 +312,72 @@
     flex: 1 1 auto;
   }
 
-  .fv-actions .btn-primary {
-    order: -1;
-    flex-basis: 100%;
+  /* Your own deck: Edit, Share, Practice and More on one line. A shared deck's buttons wrap. */
+  .fv-actions {
+    order: 1;
+  }
+
+  .fv-actions .more-menu {
+    flex: 0 0 auto;
+  }
+
+  .fv-actions > .btn,
+  .fv-actions .more-menu-btn {
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  .fv-modes {
+    order: 2;
+    gap: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .fv-modes .btn {
+    min-height: 36px;
+    padding: 4px 10px;
+    border: none;
+    border-radius: 0;
+  }
+
+  /* Three cards across, like a page of a binder, instead of one that fills the screen. Tap a card for
+     its details; the list view and Edit deck have the −/+ buttons. */
+  .fv-size,
+  .fv-card .fv-stepper {
+    display: none;
+  }
+
+  .fv-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  /* The list view's rows give their width to the card's name; cost, type and price are in its details. */
+  .fv-row .fv-row-detail,
+  .fv-row .fv-row-cost,
+  .fv-row .fv-row-price {
+    display: none;
+  }
+
+  .fv-row .fv-row-name {
+    flex: 1 1 0;
+    white-space: normal;
+  }
+
+  /* One line that scrolls sideways. */
+  .deck-extras {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .deck-extras .btn {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
   }
 
   /* The phone app already fills the screen. */
@@ -293,24 +407,96 @@
     margin-left: 0;
   }
 
-  /* Deck editor rows: the card name gets its own line, the buttons go on the line under it. */
+  /* Deck editor rows: picture, name and −/+ on one line; ⋯ opens the rest (icon, sideboard, move) under it. */
   .deck-entry {
     flex-wrap: wrap;
-    row-gap: 6px;
-    padding: 8px;
+    row-gap: 8px;
+    padding: 6px 8px;
   }
 
   .deck-entry-name {
-    flex: 1 1 calc(100% - 60px);
+    flex: 1 1 0;
+    min-width: 0;
     font-size: 14px;
+    line-height: 1.25;
+    white-space: normal;
   }
 
-  .deck-entry .stepper {
-    margin-left: auto;
+  .deck-entry .icon-btn,
+  .deck-entry .move-btn {
+    display: none;
+    order: 2;
+  }
+
+  .deck-entry.open::after {
+    content: '';
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .deck-entry.open .icon-btn,
+  .deck-entry.open .move-btn {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .deck-entry-more {
+    min-height: 36px;
+    padding: 0 10px;
+    background: none;
+    border-color: transparent;
   }
 
   .move-btn {
     font-size: 13px;
+  }
+
+  .deck-name-input {
+    min-width: 0;
+  }
+
+  .deck-actions > .btn-primary {
+    flex: 1 1 auto;
+  }
+
+  /* My Decks: starting a deck comes first, and the search box gets a line of its own. */
+  .md-new {
+    display: flex;
+    gap: 8px;
+  }
+
+  .md-new .btn {
+    flex: 1 1 0;
+  }
+
+  .col-controls {
+    flex-wrap: wrap;
+  }
+
+  .col-controls .search-input {
+    flex: 1 1 100%;
+  }
+
+  .col-controls select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .md-card-name {
+    padding-right: 40px;
+  }
+
+  .md-card-menu {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+  }
+
+  .md-card-menu .more-menu-btn {
+    min-width: 44px;
+    background: none;
+    border-color: transparent;
+    font-size: 18px;
   }
 
   /* The card browser and whichever panel sits next to it (deck editor, collection, wishlist,
@@ -510,6 +696,13 @@
      let them flex down to about half the screen width instead, so two fit per row. */
   .card-tile {
     flex: 1 1 150px;
+  }
+
+  /* One −/+ per card: into the deck you're building, or (with none open) what you own. The card's
+     details always have the owned count. */
+  .card-tile.no-deck .card-tile-controls,
+  .card-tile:not(.no-deck) .card-tile-controls + .card-tile-owned {
+    display: none;
   }
 
   .card-grid {

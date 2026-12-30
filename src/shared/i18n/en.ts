@@ -291,6 +291,12 @@ export const en = {
     filters: 'Filters',
     filtersActive: (n: number) => `Filters (${n})`,
     newDeck: '+ New deck',
+    deleteDeck: 'Delete deck',
+    addCards: '+ Add cards',
+    viewDeck: 'View deck',
+    settings: 'Settings',
+    actions: 'More',
+    options: 'More options',
     welcome: 'No deck open yet. Start a new one, or pick one from My Decks.',
   },
 

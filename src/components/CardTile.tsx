@@ -48,7 +48,7 @@ export function CardTile({ card, quantity, maxQuantity, owned, ownedTotal, onOwn
   const artCount = card.gameId === 'yugioh' ? artworkIds(card).length : 0
 
   return (
-    <div className={`card-tile ${quantity > 0 ? 'in-deck' : ''}`} onMouseEnter={() => hoverCard(shortcutActions)} onMouseLeave={() => unhoverCard(shortcutActions)}>
+    <div className={`card-tile ${quantity > 0 ? 'in-deck' : ''} ${disabled ? 'no-deck' : ''}`} onMouseEnter={() => hoverCard(shortcutActions)} onMouseLeave={() => unhoverCard(shortcutActions)}>
       <div className="card-tile-image">
         {/* The picture opens the card's details; the art and wishlist buttons sit on it, not inside it. */}
         <button type="button" className="card-tile-open" onClick={onOpenDetail} aria-label={t.cardTile.openDetail(card.name)}>

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useCommand } from '../lib/commands'
+import { usePhone } from '../lib/usePhone'
+import { MoreMenu } from './MoreMenu'
 import { useAppStore } from '../state/useAppStore'
 import { getAdapter } from '../shared/games/registry'
 import { rulesForFormat } from '../shared/games/rules'
@@ -56,6 +58,7 @@ export function DeckFullView({ deck, format, cardsById, onEdit, shared }: Props)
   const setMode = useAppStore((s) => s.setDeckViewMode)
   const setCardQuantity = useAppStore((s) => s.setCardQuantity)
   const readOnly = shared != null
+  const phone = usePhone()
   const locked = Boolean(deck.locked) || readOnly
 
   const [cardWidth, setCardWidth] = useState(200)
@@ -229,6 +232,23 @@ export function DeckFullView({ deck, format, cardsById, onEdit, shared }: Props)
     )
   }
 
+  // The deck's main tools. On a phone they're the only buttons above the cards; the rest go in a menu.
+  const practiceButton = (
+    <button className="btn" onClick={() => setShowPractice(true)} title={t.sampleHand.buttonTitle}>
+      {t.sampleHand.button}
+    </button>
+  )
+  const shareButton = !readOnly && (
+            <button className="btn" onClick={() => setShowShare(true)} title={t.share.buttonTitle}>
+              {deck.shareToken ? t.share.buttonShared : t.share.button}
+            </button>
+          )
+  const editButton = !readOnly && onEdit && (
+            <button className="btn btn-primary" onClick={onEdit} title={deck.locked ? t.deckView.editLockedTitle : t.deckView.editTitle}>
+              {t.deckView.edit}
+            </button>
+          )
+
   return (
     <div className="deck-view" role="dialog" aria-label={t.deckView.aria(deck.name)}>
       <div className="fv-header">
@@ -294,52 +314,88 @@ export function DeckFullView({ deck, format, cardsById, onEdit, shared }: Props)
               </button>
             </>
           )}
-          <button className="btn" onClick={handleCopy}>
-            {copied ? t.common.copied : t.deckView.copyList}
-          </button>
-          {format && (
-            <button className="btn" onClick={() => setShowExport(true)} title={t.deckView.exportTitle}>
-              {t.deckView.export}
-            </button>
-          )}
-          <button className="btn" onClick={() => setShowPractice(true)} title={t.sampleHand.buttonTitle}>
-            {t.sampleHand.button}
-          </button>
-          <button className="btn" onClick={() => setShowCompare(true)} title={t.compare.buttonTitle}>
-            {t.compare.button}
-          </button>
-          {!readOnly && (
-            <button className="btn" onClick={() => setShowHistory(true)} title={t.history.buttonTitle}>
-              {t.history.button}
-            </button>
-          )}
-          <button className="btn" onClick={() => setShowProxies(true)} title={t.proxies.buttonTitle}>
-            {t.proxies.button}
-          </button>
-          {adapter.hasPrices && (
-            <button className="btn" onClick={() => setShowBuyList(true)} title={t.buyList.buttonTitle}>
-              {t.buyList.button}
-            </button>
-          )}
-          {!readOnly && <FolderPicker deck={deck} />}
-          {!readOnly && (
-            <button className="btn" onClick={() => setShowShare(true)} title={t.share.buttonTitle}>
-              {deck.shareToken ? t.share.buttonShared : t.share.button}
-            </button>
-          )}
-          {!readOnly && (
-            <button className="btn" onClick={() => setShowStats(true)} title={t.deckStatsModal.buttonTitle}>
-              {t.deckStatsModal.button}
-            </button>
-          )}
-          <button className="btn fv-fullscreen" onClick={toggleOsFullscreen} title={t.deckView.fullscreenTitle}>
-            {osFullscreen ? t.deckView.exitFullscreen : t.deckView.fullscreen}
-          </button>
-          {!readOnly && <DeckLockButton deck={deck} />}
-          {!readOnly && onEdit && (
-            <button className="btn btn-primary" onClick={onEdit} title={deck.locked ? t.deckView.editLockedTitle : t.deckView.editTitle}>
-              {t.deckView.edit}
-            </button>
+          {phone ? (
+            <>
+              {editButton}
+              {shareButton}
+              {practiceButton}
+              <MoreMenu label={t.mobile.actions} title={t.mobile.options}>
+                <button className="btn" onClick={handleCopy}>
+                  {copied ? t.common.copied : t.deckView.copyList}
+                </button>
+                {format && (
+                  <button className="btn" onClick={() => setShowExport(true)} title={t.deckView.exportTitle}>
+                    {t.deckView.export}
+                  </button>
+                )}
+                <button className="btn" onClick={() => setShowCompare(true)} title={t.compare.buttonTitle}>
+                  {t.compare.button}
+                </button>
+                {!readOnly && (
+                  <button className="btn" onClick={() => setShowHistory(true)} title={t.history.buttonTitle}>
+                    {t.history.button}
+                  </button>
+                )}
+                <button className="btn" onClick={() => setShowProxies(true)} title={t.proxies.buttonTitle}>
+                  {t.proxies.button}
+                </button>
+                {adapter.hasPrices && (
+                  <button className="btn" onClick={() => setShowBuyList(true)} title={t.buyList.buttonTitle}>
+                    {t.buyList.button}
+                  </button>
+                )}
+                {!readOnly && <FolderPicker deck={deck} />}
+                {!readOnly && (
+                  <button className="btn" onClick={() => setShowStats(true)} title={t.deckStatsModal.buttonTitle}>
+                    {t.deckStatsModal.button}
+                  </button>
+                )}
+                <button className="btn fv-fullscreen" onClick={toggleOsFullscreen} title={t.deckView.fullscreenTitle}>
+                  {osFullscreen ? t.deckView.exitFullscreen : t.deckView.fullscreen}
+                </button>
+                {!readOnly && <DeckLockButton deck={deck} />}
+              </MoreMenu>
+            </>
+          ) : (
+            <>
+              <button className="btn" onClick={handleCopy}>
+                {copied ? t.common.copied : t.deckView.copyList}
+              </button>
+              {format && (
+                <button className="btn" onClick={() => setShowExport(true)} title={t.deckView.exportTitle}>
+                  {t.deckView.export}
+                </button>
+              )}
+              {practiceButton}
+              <button className="btn" onClick={() => setShowCompare(true)} title={t.compare.buttonTitle}>
+                {t.compare.button}
+              </button>
+              {!readOnly && (
+                <button className="btn" onClick={() => setShowHistory(true)} title={t.history.buttonTitle}>
+                  {t.history.button}
+                </button>
+              )}
+              <button className="btn" onClick={() => setShowProxies(true)} title={t.proxies.buttonTitle}>
+                {t.proxies.button}
+              </button>
+              {adapter.hasPrices && (
+                <button className="btn" onClick={() => setShowBuyList(true)} title={t.buyList.buttonTitle}>
+                  {t.buyList.button}
+                </button>
+              )}
+              {!readOnly && <FolderPicker deck={deck} />}
+              {shareButton}
+              {!readOnly && (
+                <button className="btn" onClick={() => setShowStats(true)} title={t.deckStatsModal.buttonTitle}>
+                  {t.deckStatsModal.button}
+                </button>
+              )}
+              <button className="btn fv-fullscreen" onClick={toggleOsFullscreen} title={t.deckView.fullscreenTitle}>
+                {osFullscreen ? t.deckView.exitFullscreen : t.deckView.fullscreen}
+              </button>
+              {!readOnly && <DeckLockButton deck={deck} />}
+              {editButton}
+            </>
           )}
         </div>
       </div>

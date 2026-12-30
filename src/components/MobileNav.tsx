@@ -49,6 +49,7 @@ export function MobileNav({
             : 'cards'
 
   function closePanels() {
+    if (menuOpen) onMenuToggle()
     const s = useAppStore.getState()
     s.setShowMyDecks(false)
     s.setShowWishlist(false)
@@ -109,7 +110,10 @@ export function MobileNav({
         <button
           className={active === 'myDecks' ? 'active' : ''}
           aria-current={active === 'myDecks' ? 'page' : undefined}
-          onClick={() => useAppStore.getState().setShowMyDecks(true)}
+          onClick={() => {
+            if (menuOpen) onMenuToggle()
+            useAppStore.getState().setShowMyDecks(true)
+          }}
         >
           <span className="mobile-tab-icon" aria-hidden>🗂</span>
           <span>{t.mobile.myDecks}</span>
@@ -117,7 +121,10 @@ export function MobileNav({
         <button
           className={active === 'wishlist' ? 'active' : ''}
           aria-current={active === 'wishlist' ? 'page' : undefined}
-          onClick={() => useAppStore.getState().setShowWishlist(true)}
+          onClick={() => {
+            if (menuOpen) onMenuToggle()
+            useAppStore.getState().setShowWishlist(true)
+          }}
         >
           <span className="mobile-tab-icon" aria-hidden>★</span>
           <span>{t.mobile.wishlist}</span>

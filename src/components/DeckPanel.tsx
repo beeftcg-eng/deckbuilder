@@ -11,6 +11,7 @@ import { LegalityPanel } from './LegalityPanel'
 import { DeckStats } from './DeckStats'
 import { DeckOverview } from './DeckOverview'
 import { MoreMenu } from './MoreMenu'
+import { usePhone } from '../lib/usePhone'
 import { FormatNote } from './FormatNote'
 import { FolderPicker } from './FolderPicker'
 import { DeckLockButton } from './DeckLockButton'
@@ -46,7 +47,7 @@ function zoneCountHint(zone: DeckZoneRule): string {
   return ''
 }
 
-export function DeckPanel() {
+export function DeckPanel({ onAddCards }: { onAddCards?: () => void }) {
   const deck = useAppStore((s) => currentDeckFor(s.decks, s.currentDeckId, s.currentGameId))
 
   if (!deck) {
@@ -57,10 +58,13 @@ export function DeckPanel() {
     )
   }
   // Keyed by deck so switching decks starts with fresh drafts and closed dialogs.
-  return <DeckEditor key={deck.id} deck={deck} />
+  return <DeckEditor key={deck.id} deck={deck} onAddCards={onAddCards} />
 }
 
-function DeckEditor({ deck }: { deck: Deck }) {
+function DeckEditor({ deck, onAddCards }: { deck: Deck; onAddCards?: () => void }) {
+  const phone = usePhone()
+  /** Phone: the card whose less-used buttons (icon, sideboard, move) are showing. */
+  const [openEntry, setOpenEntry] = useState<string | null>(null)
   const updateDeck = useAppStore((s) => s.updateDeck)
   const duplicateDeck = useAppStore((s) => s.duplicateDeck)
   const setCardQuantity = useAppStore((s) => s.setCardQuantity)
@@ -153,6 +157,44 @@ function DeckEditor({ deck }: { deck: Deck }) {
     }
   }
 
+  // Beside the name and above the cards on desktop; in the More menu on a phone, where they pushed the cards down.
+  const filing = (
+    <>
+      <FolderPicker deck={deck} />
+      <DeckLockButton deck={deck} />
+      <button className="btn btn-primary" onClick={() => setShowExport(true)}>
+        {t.deckEditor.export}
+      </button>
+    </>
+  )
+  const arranging = (
+    <>
+      <button className="btn" onClick={() => setShowSampleHand(true)} title={t.deckEditor.sampleHandTitle}>
+        {t.deckEditor.sampleHand}
+      </button>
+      <select
+        value=""
+        disabled={locked}
+        title={t.deckEditor.sortTitle}
+        aria-label={t.deckEditor.sortTitle}
+        onChange={(e) => {
+          const sort = e.target.value as DeckCardSort
+          updateDeck((d) => sortDeckCards(d, sort, cardsById, adapter.typeOrder), t.deckEditor.undoSort(t.deckEditor.sorts[sort]))
+        }}
+      >
+        <option value="" disabled>
+          {t.deckEditor.sortCards}
+        </option>
+        {DECK_CARD_SORTS.map((sort) => (
+          <option key={sort} value={sort}>
+            {t.deckEditor.sorts[sort]}
+          </option>
+        ))}
+      </select>
+    </>
+  )
+  const suggestions = isCommunityGame(deck.gameId) && !locked && ((deck.zones.main ?? []).length > 0 || (deck.zones.battlefields ?? []).length > 0) && <DeckSuggestions deck={deck} />
+
   return (
     <div className="deck-panel">
       <div className="deck-panel-header">
@@ -173,43 +215,25 @@ function DeckEditor({ deck }: { deck: Deck }) {
             </option>
           ))}
         </select>
-        <FolderPicker deck={deck} />
-        <DeckLockButton deck={deck} />
-        <button className="btn btn-primary" onClick={() => setShowExport(true)}>
-          {t.deckEditor.export}
-        </button>
+        {!phone && filing}
       </div>
 
       {locked && <div className="lock-banner">{t.deckEditor.lockedBanner}</div>}
       <PairingsSyncReminder deck={deck} />
 
       <div className="deck-actions">
+        {phone && !locked && onAddCards && (
+          <button className="btn btn-primary" onClick={onAddCards}>
+            {t.mobile.addCards}
+          </button>
+        )}
         <button className="btn" onClick={() => setDeckViewing(true)} title={t.deckEditor.viewTitle}>
-          {t.deckEditor.view}
+          {phone ? t.mobile.viewDeck : t.deckEditor.view}
         </button>
-        <button className="btn" onClick={() => setShowSampleHand(true)} title={t.deckEditor.sampleHandTitle}>
-          {t.deckEditor.sampleHand}
-        </button>
-        <select
-          value=""
-          disabled={locked}
-          title={t.deckEditor.sortTitle}
-          aria-label={t.deckEditor.sortTitle}
-          onChange={(e) => {
-            const sort = e.target.value as DeckCardSort
-            updateDeck((d) => sortDeckCards(d, sort, cardsById, adapter.typeOrder), t.deckEditor.undoSort(t.deckEditor.sorts[sort]))
-          }}
-        >
-          <option value="" disabled>
-            {t.deckEditor.sortCards}
-          </option>
-          {DECK_CARD_SORTS.map((sort) => (
-            <option key={sort} value={sort}>
-              {t.deckEditor.sorts[sort]}
-            </option>
-          ))}
-        </select>
+        {!phone && arranging}
         <MoreMenu label={t.deckEditor.more} title={t.deckEditor.moreTitle} badge={{ count: toWishlistCopies, label: t.deckEditor.moreBadge(toWishlistCopies) }}>
+          {phone && filing}
+          {phone && arranging}
           <button className="btn" onClick={handleWishlistDeck} title={t.deckEditor.wishlistDeckTitle}>
             {t.deckEditor.wishlistDeck}
           </button>
@@ -247,7 +271,7 @@ function DeckEditor({ deck }: { deck: Deck }) {
       {format?.description && <FormatNote text={formatDescription(deck.gameId, format) ?? format.description} />}
 
       {(deck.gameId === 'riftbound' || deck.gameId === 'onepiece') && <CommunityStartHint deck={deck} />}
-      {isCommunityGame(deck.gameId) && !locked && ((deck.zones.main ?? []).length > 0 || (deck.zones.battlefields ?? []).length > 0) && <DeckSuggestions deck={deck} />}
+      {!phone && suggestions}
 
       <DeckOverview
         stats={stats}
@@ -318,7 +342,7 @@ function DeckEditor({ deck }: { deck: Deck }) {
                   const dropHere = dropTarget?.zoneId === zone.id && dropTarget.cardId === entry.cardId
                   return (
                     <div
-                      className={`deck-entry ${dragging ? 'dragging' : ''} ${dropHere ? `drop-${dropTarget.position}` : ''}`}
+                      className={`deck-entry ${openEntry === `${zone.id}|${entry.cardId}` ? 'open' : ''} ${dragging ? 'dragging' : ''} ${dropHere ? `drop-${dropTarget.position}` : ''}`}
                       key={entry.cardId}
                       draggable={!locked}
                       title={locked ? undefined : t.deckEditor.dragToReorder}
@@ -388,6 +412,16 @@ function DeckEditor({ deck }: { deck: Deck }) {
                       >
                         {t.deckEditor.moveOut}
                       </button>
+                      {phone && (
+                        <button
+                          className="btn deck-entry-more"
+                          aria-expanded={openEntry === `${zone.id}|${entry.cardId}`}
+                          aria-label={`${t.mobile.options}: ${card.name}`}
+                          onClick={() => setOpenEntry((open) => (open === `${zone.id}|${entry.cardId}` ? null : `${zone.id}|${entry.cardId}`))}
+                        >
+                          ⋯
+                        </button>
+                      )}
                       <div className="stepper">
                         <button className="btn stepper-btn" disabled={locked} onClick={() => setCardQuantity(zone.id, card, entry.quantity - 1)}>
                           −
@@ -405,6 +439,8 @@ function DeckEditor({ deck }: { deck: Deck }) {
           )
         })}
       </div>
+
+      {phone && suggestions}
 
       {showExport && format && <ExportModal deck={deck} format={format} cardsById={cardsById} onClose={() => setShowExport(false)} />}
       {movingOut && (

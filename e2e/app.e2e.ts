@@ -60,7 +60,7 @@ test.describe('with a deck open', () => {
     await expect(panel.locator('.cost-curve')).toBeVisible()
     await expect(panel.locator('.legality-panel.legal')).toBeVisible()
     // The More menu opens fully on screen, phone included.
-    await panel.getByRole('button', { name: /^More/ }).click()
+    await panel.locator('.more-menu-btn').click()
     const menu = panel.locator('.more-menu-list')
     await expect(menu.getByRole('button', { name: /Duplicate/ })).toBeVisible()
     const box = (await menu.boundingBox())!
@@ -164,9 +164,11 @@ test.describe('accessibility', () => {
     expect(await axeViolations(app)).toEqual([])
   })
 
-  test('a deck view meets WCAG 2.1 AA', async ({ app }) => {
-    await openSidebar(app)
-    await app.locator('.deck-row', { hasText: 'Purple Crew' }).first().click()
+  test('a deck view meets WCAG 2.1 AA', async ({ app, isMobile }) => {
+    if (isMobile) {
+      await app.locator('.mobile-tabbar').getByRole('button', { name: /My Decks/ }).click()
+      await app.getByRole('button', { name: 'Purple Crew', exact: true }).click()
+    } else await app.locator('.deck-row', { hasText: 'Purple Crew' }).first().click()
     await expect(app.getByRole('dialog', { name: /Purple Crew/ })).toBeVisible()
     expect(await axeViolations(app)).toEqual([])
   })

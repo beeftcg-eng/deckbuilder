@@ -208,7 +208,6 @@ export default function App() {
         menuOpen={mobileSidebarOpen}
         onMenuToggle={() => setMobileSidebarOpen((v) => !v)}
       />
-      {mobileSidebarOpen && <div className="mobile-sidebar-backdrop" onClick={() => setMobileSidebarOpen(false)} />}
       <div className={`sidebar-wrap ${mobileSidebarOpen ? 'mobile-open' : ''}`}>
         <ErrorBoundary area="sidebar">
           <Sidebar />
@@ -230,7 +229,7 @@ export default function App() {
           ) : showBinders ? (
             <BinderPanel />
           ) : hasCurrentDeck ? (
-            deckViewing ? <DeckViewPage /> : <DeckPanel />
+            deckViewing ? <DeckViewPage /> : <DeckPanel onAddCards={() => changeMobileView('cards')} />
           ) : (
             <div className="welcome-screen">
               <p className="text-dim desktop-only">

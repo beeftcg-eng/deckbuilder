@@ -69,6 +69,8 @@ export function Sidebar() {
   const setGameOrder = useAppStore((s) => s.setGameOrder)
   const setGameHidden = useAppStore((s) => s.setGameHidden)
   const [showGameManage, setShowGameManage] = useState(false)
+  /** Phone: theme, language, games, card data and backups fold away under the menu's Settings. */
+  const [showSettings, setShowSettings] = useState(false)
   const [dragGameId, setDragGameId] = useState<GameId | null>(null)
   const [gameDrop, setGameDrop] = useState<{ id: GameId; position: 'before' | 'after' } | null>(null)
   const [dragId, setDragId] = useState<string | null>(null)
@@ -307,8 +309,12 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${showSettings ? 'settings-open' : ''}`}>
       <div className="sidebar-title">Beef’s Brewhouse</div>
+      <button className="wishlist-nav-btn mobile-settings-toggle mobile-only" aria-expanded={showSettings} onClick={() => setShowSettings(!showSettings)}>
+        <span>⚙️ {t.mobile.settings}</span>
+        <span aria-hidden>{showSettings ? '▾' : '▸'}</span>
+      </button>
       <label className="theme-row" data-tour="settings" title={t.sidebar.themeTitle}>
         <span className="text-dim">{t.sidebar.theme}</span>
         <select value={themeId} onChange={(e) => setTheme(e.target.value)}>
@@ -342,7 +348,7 @@ export function Sidebar() {
 
       <button
         className="wishlist-nav-btn"
-        data-tour="account"
+        data-tour="account" data-nav="account"
         onClick={() => setShowAccount(true)}
         title={pawmodoroConfig.connected ? t.sidebar.manageAccount : t.sidebar.loginTitle}
       >
@@ -351,7 +357,7 @@ export function Sidebar() {
 
       <button
         className="wishlist-nav-btn"
-        data-tour="pairings"
+        data-tour="pairings" data-nav="pairings"
         onClick={() => setShowPairings(true)}
         title={
           pairingsConfig.connected ? t.sidebar.pairingsConnectedAs(pairingsConfig.email) : t.sidebar.pairingsHowTo
@@ -360,7 +366,7 @@ export function Sidebar() {
         {pairingsConfig.connected ? t.sidebar.pairingsConnected : t.sidebar.connectPairings}
       </button>
 
-      <button className="wishlist-nav-btn palette-open" title={t.palette.buttonTitle} onClick={() => useAppStore.getState().setShowPalette(true)}>
+      <button className="wishlist-nav-btn palette-open" data-nav="palette" title={t.palette.buttonTitle} onClick={() => useAppStore.getState().setShowPalette(true)}>
         {t.palette.button}
       </button>
 
@@ -375,25 +381,25 @@ export function Sidebar() {
       </button>
 
       {__SCANNER__ && (
-        <button className="wishlist-nav-btn" data-tour="scanner" title={t.scanner.openTitle} onClick={() => useAppStore.getState().setShowScanner(true)}>
+        <button className="wishlist-nav-btn" data-tour="scanner" data-nav="scanner" title={t.scanner.openTitle} onClick={() => useAppStore.getState().setShowScanner(true)}>
           {t.scanner.open}
         </button>
       )}
       {__WEB__ && (
-        <button className="wishlist-nav-btn" title={t.shareApp.buttonTitle} onClick={() => setShowShareApp(true)}>
+        <button className="wishlist-nav-btn" title={t.shareApp.buttonTitle} data-nav="shareApp" onClick={() => setShowShareApp(true)}>
           {t.shareApp.button}
         </button>
       )}
-      <button data-tour="nav" className={`wishlist-nav-btn ${showCollection ? 'active' : ''}`} onClick={() => setShowCollection(!showCollection)}>
+      <button data-tour="nav" data-nav="collection" className={`wishlist-nav-btn ${showCollection ? 'active' : ''}`} onClick={() => setShowCollection(!showCollection)}>
         {t.sidebar.collection}
         {collectionCopies > 0 ? ` (${collectionCopies})` : ''}
       </button>
 
-      <button data-tour="nav" className={`wishlist-nav-btn ${showTrade ? 'active' : ''}`} onClick={() => setShowTrade(!showTrade)}>
+      <button data-tour="nav" data-nav="trade" className={`wishlist-nav-btn ${showTrade ? 'active' : ''}`} onClick={() => setShowTrade(!showTrade)}>
         {t.sidebar.trade}
       </button>
 
-      <button data-tour="nav" className={`wishlist-nav-btn ${showBinders ? 'active' : ''}`} onClick={() => setShowBinders(!showBinders)}>
+      <button data-tour="nav" data-nav="binders" className={`wishlist-nav-btn ${showBinders ? 'active' : ''}`} onClick={() => setShowBinders(!showBinders)}>
         {t.sidebar.binders}
         {binders.length > 0 ? ` (${binders.length})` : ''}
       </button>

@@ -279,6 +279,12 @@ export const pt: Messages = {
     filters: 'Filtros',
     filtersActive: (n) => `Filtros (${n})`,
     newDeck: '+ Novo deck',
+    deleteDeck: 'Excluir deck',
+    addCards: '+ Adicionar cartas',
+    viewDeck: 'Ver deck',
+    settings: 'Configurações',
+    actions: 'Mais',
+    options: 'Mais opções',
     welcome: 'Ainda não há um deck aberto. Crie um novo ou escolha um em Meus decks.',
   },
 

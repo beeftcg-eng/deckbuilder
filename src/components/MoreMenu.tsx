@@ -7,10 +7,12 @@ interface Props {
   badge?: { count: number; label: string }
   /** The menu's buttons. Clicking any of them closes the menu. */
   children: ReactNode
+  /** Just ⋯ on the button; `label` names it for screen readers. */
+  iconOnly?: boolean
 }
 
 /** A button that drops down a column of more buttons; closes on Escape or a click elsewhere. */
-export function MoreMenu({ label, title, badge, children }: Props) {
+export function MoreMenu({ label, title, badge, children, iconOnly = false }: Props) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
@@ -45,8 +47,8 @@ export function MoreMenu({ label, title, badge, children }: Props) {
 
   return (
     <div className="more-menu" ref={ref}>
-      <button className="btn more-menu-btn" aria-expanded={open} title={title} onClick={() => setOpen(!open)}>
-        {label}
+      <button className="btn more-menu-btn" aria-expanded={open} aria-label={iconOnly ? label : undefined} title={title} onClick={() => setOpen(!open)}>
+        {iconOnly ? '⋯' : label}
         {badge && badge.count > 0 && (
           <>
             <span className="more-menu-badge" aria-hidden="true">
@@ -54,8 +56,8 @@ export function MoreMenu({ label, title, badge, children }: Props) {
             </span>
             <span className="sr-only">{badge.label}</span>
           </>
-        )}{' '}
-        ▾
+        )}
+        {!iconOnly && ' ▾'}
       </button>
       {open && (
         <div ref={listRef} className={`more-menu-list${alignLeft ? ' align-left' : ''}`} onClick={(e) => (e.target as HTMLElement).closest('button') && setOpen(false)}>

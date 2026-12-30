@@ -279,6 +279,12 @@ export const es: Messages = {
     filters: 'Filtros',
     filtersActive: (n) => `Filtros (${n})`,
     newDeck: '+ Nuevo mazo',
+    deleteDeck: 'Eliminar mazo',
+    addCards: '+ Añadir cartas',
+    viewDeck: 'Ver mazo',
+    settings: 'Ajustes',
+    actions: 'Más',
+    options: 'Más opciones',
     welcome: 'Todavía no hay un mazo abierto. Crea uno nuevo o elige uno en Mis mazos.',
   },
 
