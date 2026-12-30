@@ -42,6 +42,8 @@ It's almost entirely the same React app as the desktop build — `src/web/webApi
 
 **Decks, collection and wishlist sync with desktop** — the one thing local-only phone data wouldn't be much good for. Connect the same Pawmodoro account the desktop app already offers (for wishlist push and trading — connecting once covers all three). Sync is local-first and offline-safe: every edit applies immediately and is queued for upload, following the exact same design as Pawmodoro's own desktop↔phone sync (`sync_engine.py`/`storage.py` there) — see `src/shared/sync/engine.ts` here, and `supabase/schema.sql` in the Pawmodoro repo (the `deckbuilder_decks` table and the `deckbuilder_*` RPCs below the trading feature's own tables) for the server side. Card data itself isn't synced — the phone does its own first sync from the same public card APIs the desktop app uses.
 
+**The Back button** (`src/lib/backButton.ts`): on a phone, Back closes the window on top, then the menu, then returns to the screen before, and only leaves the app from the first one. Each of those has one browser history entry. A new kind of full-screen layer needs adding to `LAYERS` there.
+
 ### The Android app (APK)
 
 `android/` wraps the phone app in a Trusted Web Activity: the APK has no app code, it opens https://beeftcg-eng.github.io/deckbuilder/ full screen in the phone's own Chrome. So a deploy of the phone app updates it, and a new APK only matters when something in `android/` changes. Share links and Pairings' "Open in Brewhouse" open in it.

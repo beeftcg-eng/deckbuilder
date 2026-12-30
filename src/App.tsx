@@ -25,6 +25,7 @@ import { SharedDeckView } from './components/SharedDeckView'
 import { ShortcutsModal } from './components/ShortcutsModal'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { hoveredCard, isTyping } from './lib/shortcuts'
+import { useBackButton } from './lib/backButton'
 
 // The card scanner and its OCR models load only when it's first opened.
 const ScannerModal = __SCANNER__ ? lazy(() => import('./components/ScannerModal')) : null
@@ -159,6 +160,9 @@ export default function App() {
     setMobileView(next)
     requestAnimationFrame(() => window.scrollTo(0, next === 'cards' ? cardsScrollY.current : 0))
   }
+
+  // The phone's Back button closes windows and goes back a screen, instead of closing the app.
+  useBackButton({ view: mobileView, setView: changeMobileView, closeMenu: () => setMobileSidebarOpen(false) })
 
   useEffect(() => {
     const meta = syncMeta[currentGameId]
